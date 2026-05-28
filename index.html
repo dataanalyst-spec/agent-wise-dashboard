@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AAALAY · CRM Dashboard · AY 2026-27</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg:#f5f4f0; --surface:#fff; --surface2:#f9f8f5;
+  --border:#e2e0d8; --border2:#d0cec4;
+  --text:#1a1916; --muted:#6b6860; --dim:#a8a59e;
+  --red:#c8352a; --red-bg:#fef2f1; --red-border:#f5c6c3;
+  --amber:#b85c00; --amber-bg:#fff8f0; --amber-border:#f5d9b8;
+  --green:#1a6b3a; --green-bg:#f0f9f4; --green-border:#b8e2c8;
+  --blue:#1a4b8c; --blue-bg:#f0f5fd; --blue-border:#b8cef0;
+  --purple:#5b21b6; --purple-bg:#f5f3ff; --purple-border:#c4b5fd;
+  --mono:'IBM Plex Mono',monospace; --body:'Sora',sans-serif;
+  --shadow:0 1px 3px rgba(0,0,0,0.08),0 0 0 1px var(--border);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:13px;line-height:1.5;}
+button{font-family:var(--body);cursor:pointer;}
+
+/* UPLOAD SCREEN */
+#uploadScreen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--text);padding:40px 20px;}
+.upload-logo{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:0.14em;color:rgba(255,255,255,0.35);text-transform:uppercase;margin-bottom:44px;}
+.upload-card{background:#242220;border:1px solid #333;border-radius:12px;padding:44px;max-width:640px;width:100%;text-align:center;}
+.upload-title{font-family:var(--mono);font-size:20px;font-weight:700;color:#fff;letter-spacing:0.04em;margin-bottom:8px;}
+.upload-sub{font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:32px;line-height:1.7;}
+.col-note{margin-top:20px;padding:12px 16px;background:rgba(26,75,140,0.15);border:1px solid rgba(26,75,140,0.3);border-radius:8px;text-align:left;}
+.col-note-title{font-family:var(--mono);font-size:10px;color:#60a0e0;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;}
+.col-note-body{font-size:11px;color:rgba(255,255,255,0.4);line-height:1.7;}
+.col-note code{font-family:var(--mono);color:#a0c0ff;background:rgba(255,255,255,0.05);padding:1px 5px;border-radius:3px;}
+.load-btn{width:100%;padding:13px;background:#f59e0b;color:#1a1916;border:none;border-radius:8px;font-size:14px;font-weight:700;letter-spacing:0.04em;transition:all 0.15s;cursor:pointer;}
+.load-btn:hover{background:#e08e00;}
+
+/* DATE FILTER BAR */
+.gdf-bar{background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.gdf-label{font-family:var(--mono);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--dim);white-space:nowrap;margin-right:2px;}
+.gdf-sep{width:1px;height:18px;background:var(--border2);flex-shrink:0;margin:0 4px;}
+.gdf-pill{font-family:var(--mono);font-size:10px;font-weight:600;padding:5px 12px;border-radius:20px;cursor:pointer;border:1px solid var(--border2);background:var(--surface2);color:var(--muted);transition:all 0.15s;white-space:nowrap;user-select:none;line-height:1;}
+.gdf-pill:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg);}
+.gdf-pill.active{background:var(--text);color:#fff;border-color:var(--text);font-weight:700;}
+.gdf-custom-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.gdf-input{font-family:var(--mono);font-size:10px;font-weight:500;padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--surface);color:var(--text);outline:none;transition:border 0.15s;width:120px;}
+.gdf-input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(26,75,140,0.12);}
+.gdf-arrow{font-family:var(--mono);font-size:11px;color:var(--dim);}
+.gdf-count{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap;padding:4px 10px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);}
+.gdf-clear{font-family:var(--mono);font-size:9px;font-weight:700;padding:4px 9px;border-radius:4px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--dim);transition:all 0.15s;}
+.gdf-clear:hover{border-color:var(--red);color:var(--red);}
+
+/* NAV */
+.nav{background:var(--text);color:#fff;height:50px;display:flex;align-items:center;padding:0 24px;position:sticky;top:0;z-index:200;gap:0;}
+.nav-brand{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:0.12em;margin-right:28px;white-space:nowrap;color:#f59e0b;}
+.nav-tabs{display:flex;height:100%;overflow-x:auto;scrollbar-width:none;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{padding:0 16px;height:100%;display:flex;align-items:center;font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:rgba(255,255,255,0.45);cursor:pointer;border:none;background:none;border-bottom:3px solid transparent;transition:all 0.15s;white-space:nowrap;}
+.nav-tab:hover{color:rgba(255,255,255,0.85);}
+.nav-tab.active{color:#fff;border-bottom:3px solid #f59e0b;}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.file-pill{font-family:var(--mono);font-size:10px;color:#4ade80;background:rgba(74,222,128,0.1);padding:3px 10px;border-radius:20px;border:1px solid rgba(74,222,128,0.2);display:flex;align-items:center;gap:5px;}
+.live-dot{width:5px;height:5px;border-radius:50%;background:#4ade80;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.reload-btn{font-size:10px;font-family:var(--mono);color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);padding:4px 10px;border-radius:4px;cursor:pointer;transition:all 0.15s;}
+.reload-btn:hover{color:#fff;background:rgba(255,255,255,0.1);}
+
+/* VERDICT STRIP */
+.verdict-strip{padding:7px 24px;font-size:11px;font-weight:600;letter-spacing:0.04em;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;}
+.verdict-strip.red{background:var(--red);color:#fff;}
+.verdict-strip.amber{background:var(--amber);color:#fff;}
+.verdict-strip.green{background:var(--green);color:#fff;}
+
+/* OWNER FILTER BAR */
+.owner-filter-bar{background:var(--text);padding:10px 24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:2px solid #333;position:sticky;top:50px;z-index:150;}
+.owner-filter-label{font-family:var(--mono);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.4);white-space:nowrap;margin-right:4px;}
+.owner-pill{font-family:var(--mono);font-size:10px;font-weight:500;padding:4px 11px;border-radius:20px;cursor:pointer;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.55);transition:all 0.15s;white-space:nowrap;user-select:none;}
+.owner-pill:hover{border-color:rgba(255,255,255,0.4);color:#fff;}
+.owner-pill.active{background:#f59e0b;color:#1a1916;border-color:#f59e0b;}
+.owner-pill.all-pill.active{background:#fff;color:#1a1916;border-color:#fff;}
+.owner-filter-sep{width:1px;height:16px;background:rgba(255,255,255,0.15);flex-shrink:0;}
+.owner-count-pill{margin-left:auto;font-family:var(--mono);font-size:10px;color:rgba(255,255,255,0.4);}
+
+/* MAIN */
+.main{padding:20px 24px;max-width:1440px;margin:0 auto;}
+.tab-content{display:none;}.tab-content.active{display:block;}
+.section-label{font-size:10px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.kpi-card{background:var(--surface);border-radius:6px;padding:14px 14px 12px;box-shadow:var(--shadow);position:relative;overflow:hidden;animation:slideUp 0.35s ease both;}
+.kpi-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+.kpi-card.red::after{background:var(--red);}
+.kpi-card.amber::after{background:#f59e0b;}
+.kpi-card.green::after{background:var(--green);}
+.kpi-card.blue::after{background:var(--blue);}
+.kpi-card.purple::after{background:var(--purple);}
+.kpi-tag{font-size:9px;font-family:var(--mono);color:var(--dim);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;}
+.kpi-number{font-family:var(--mono);font-size:22px;font-weight:600;line-height:1;margin-bottom:4px;}
+.kpi-card.red .kpi-number{color:var(--red);}
+.kpi-card.amber .kpi-number{color:var(--amber);}
+.kpi-card.green .kpi-number{color:var(--green);}
+.kpi-card.blue .kpi-number{color:var(--blue);}
+.kpi-card.purple .kpi-number{color:var(--purple);}
+.kpi-sub{font-size:10px;color:var(--muted);line-height:1.3;}
+.kpi-verdict{display:inline-block;margin-top:5px;font-size:9px;font-family:var(--mono);font-weight:600;padding:2px 6px;border-radius:3px;letter-spacing:0.04em;}
+.vr{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);}
+.va{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);}
+.vg{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.vb{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);}
+.vp{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border);}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* PANELS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.panel{background:var(--surface);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px;}
+.panel-header{padding:13px 16px 9px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.panel-title{font-size:12px;font-weight:600;}
+.panel-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.panel-body{padding:14px 16px;}
+.panel-badge{font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:3px;font-weight:600;white-space:nowrap;}
+.badge-r{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);}
+.badge-a{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);}
+.badge-g{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.badge-b{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);}
+.badge-p{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border);}
+.badge-gray{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+
+/* TABLE */
+.dt{width:100%;border-collapse:collapse;}
+.dt th{font-size:9px;font-family:var(--mono);letter-spacing:0.08em;text-transform:uppercase;color:var(--dim);text-align:left;padding:6px 10px;border-bottom:1px solid var(--border2);background:var(--surface2);white-space:nowrap;}
+.dt td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle;}
+.dt tr:last-child td{border-bottom:none;}
+.dt tr:hover td{background:var(--surface2);}
+.tr{text-align:right;}.tm{font-family:var(--mono);}
+.c-r{color:var(--red);}.c-a{color:var(--amber);}.c-g{color:var(--green);}.c-b{color:var(--blue);}.c-m{color:var(--muted);}
+.fw6{font-weight:600;}
+
+/* MINI BAR */
+.mbw{display:flex;align-items:center;gap:8px;}
+.mbt{flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden;min-width:50px;}
+.mbf{height:100%;border-radius:3px;}
+.mbv{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:34px;text-align:right;}
+
+/* STAGE BADGE */
+.stage-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:var(--mono);font-weight:600;padding:2px 8px;border-radius:12px;}
+.sb-hot{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.sb-warm{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);}
+.sb-cold{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);}
+.sb-lost{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);}
+.sb-nr{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+
+/* CHART */
+.chart-wrap{position:relative;}
+
+/* SUB-STAGE FILTER BAR */
+.substage-filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border);}
+.substage-filter-label{font-family:var(--mono);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--dim);white-space:nowrap;margin-right:2px;}
+.sub-pill{font-family:var(--mono);font-size:10px;font-weight:500;padding:3px 10px;border-radius:20px;cursor:pointer;border:1px solid var(--border2);background:var(--surface);color:var(--muted);transition:all 0.15s;white-space:nowrap;user-select:none;}
+.sub-pill:hover{border-color:#555;color:var(--text);}
+.sub-pill.active{background:var(--text);color:#fff;border-color:var(--text);}
+.sub-pill.hot-sub.active{background:var(--green);color:#fff;border-color:var(--green);}
+.sub-pill.warm-sub.active{background:var(--amber);color:#fff;border-color:var(--amber);}
+.sub-filter-count{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);}
+
+/* BIFURCATION CARDS */
+.bifurc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.bifurc-card{background:var(--surface);border-radius:8px;box-shadow:var(--shadow);padding:14px;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden;border:2px solid transparent;}
+.bifurc-card:hover{box-shadow:0 3px 8px rgba(0,0,0,0.12),0 0 0 1px var(--border2);}
+.bifurc-card.selected-hot{border-color:var(--green);}
+.bifurc-card.selected-warm{border-color:var(--amber);}
+.bifurc-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+.bifurc-card.bc-hot::after{background:var(--green);}
+.bifurc-card.bc-warm::after{background:var(--amber);}
+.bifurc-card.bc-all::after{background:var(--blue);}
+.bifurc-label{font-size:9px;font-family:var(--mono);color:var(--dim);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;}
+.bifurc-num{font-family:var(--mono);font-size:26px;font-weight:700;line-height:1;margin-bottom:3px;}
+.bc-hot .bifurc-num{color:var(--green);}
+.bc-warm .bifurc-num{color:var(--amber);}
+.bc-all .bifurc-num{color:var(--blue);}
+.bifurc-sub{font-size:10px;color:var(--muted);line-height:1.4;}
+.bifurc-badge{display:inline-block;margin-top:6px;font-size:9px;font-family:var(--mono);font-weight:600;padding:2px 6px;border-radius:3px;}
+
+/* COMPLIANCE STYLES */
+.overdue-row{background:var(--red-bg)!important;}
+.overdue-list-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.overdue-list-item:last-child{border-bottom:none;}
+.overdue-name{font-size:12px;font-weight:600;flex:1;}
+.overdue-detail{font-size:11px;color:var(--muted);}
+
+/* COMPLIANCE MATRIX */
+.matrix-cell{padding:10px 14px;text-align:center;font-size:11px;vertical-align:middle;}
+.mc-green{background:var(--green-bg);color:var(--green);}
+.mc-amber{background:var(--amber-bg);color:var(--amber);}
+.mc-red{background:var(--red-bg);color:var(--red);}
+.mc-gray{background:var(--surface2);color:var(--muted);}
+.mc-num{font-family:var(--mono);font-size:18px;font-weight:700;line-height:1;display:block;margin-bottom:2px;}
+.mc-label{font-size:9px;font-family:var(--mono);letter-spacing:0.05em;text-transform:uppercase;display:block;}
+.mc-icon{font-size:13px;display:block;margin-bottom:3px;}
+
+/* AGENT CONSISTENCY WIDGET */
+.acs-row{display:grid;gap:0;border-bottom:1px solid var(--border);align-items:stretch;transition:background 0.1s;}
+.acs-row:last-child{border-bottom:none;}
+.acs-row:hover{background:var(--surface2);}
+.acs-head{font-size:9px;font-family:var(--mono);letter-spacing:0.07em;text-transform:uppercase;color:var(--dim);background:var(--surface2);border-bottom:2px solid var(--border2);padding:8px 12px;display:flex;align-items:center;}
+.acs-cell{padding:10px 12px;font-size:12px;display:flex;align-items:center;}
+.acs-stage-block{display:flex;flex-direction:column;gap:3px;padding:8px 12px;border-left:1px solid var(--border);}
+.acs-pct-row{display:flex;align-items:center;gap:6px;}
+.acs-pct-bar{flex:1;height:5px;background:var(--bg);border-radius:2px;overflow:hidden;min-width:50px;}
+.acs-pct-fill{height:100%;border-radius:2px;}
+.acs-pct-val{font-family:var(--mono);font-size:11px;font-weight:700;min-width:32px;text-align:right;}
+.acs-pill{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-family:var(--mono);font-weight:600;padding:2px 7px;border-radius:10px;white-space:nowrap;}
+.acs-overall{font-family:var(--mono);font-size:18px;font-weight:700;line-height:1;}
+.comply-bar-bg{flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden;min-width:40px;}
+.comply-bar-fill{height:100%;border-radius:3px;}
+
+/* DISCIPLINE CONTROL TOWER STYLES */
+.fu-status{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:var(--mono);font-weight:700;padding:3px 8px;border-radius:12px;white-space:nowrap;letter-spacing:0.04em;}
+.fu-ontrack{background:#f0f9f4;color:#1a6b3a;border:1px solid #b8e2c8;}
+.fu-today{background:#e8f0fd;color:#1a4b8c;border:1px solid #b8cef0;}
+.fu-overdue{background:#fff3e0;color:#b85c00;border:1px solid #f5d9b8;}
+.fu-critical{background:#fef2f1;color:#c8352a;border:1px solid #f5c6c3;}
+.rating-excellent{background:#f0f9f4;color:#1a6b3a;border:1px solid #b8e2c8;}
+.rating-acceptable{background:#fff8f0;color:#b85c00;border:1px solid #f5d9b8;}
+.rating-risk{background:#fff3e0;color:#d97706;border:1px solid #fcd34d;}
+.rating-critical{background:#fef2f1;color:#c8352a;border:1px solid #f5c6c3;}
+.ct-kpi{background:var(--surface);border-radius:8px;box-shadow:var(--shadow);padding:18px 20px 14px;position:relative;overflow:hidden;}
+.ct-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;}
+.ct-kpi.ct-red::before{background:var(--red);}
+.ct-kpi.ct-amber::before{background:#f59e0b;}
+.ct-kpi.ct-green::before{background:var(--green);}
+.ct-kpi.ct-blue::before{background:var(--blue);}
+.ct-kpi.ct-purple::before{background:var(--purple);}
+.ct-kpi-label{font-size:9px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);margin-bottom:6px;}
+.ct-kpi-val{font-family:var(--mono);font-size:28px;font-weight:700;line-height:1;}
+.ct-kpi.ct-red .ct-kpi-val{color:var(--red);}
+.ct-kpi.ct-amber .ct-kpi-val{color:#b85c00;}
+.ct-kpi.ct-green .ct-kpi-val{color:var(--green);}
+.ct-kpi.ct-blue .ct-kpi-val{color:var(--blue);}
+.ct-kpi-sub{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.4;}
+.alert-box{border-radius:8px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px;border-left:4px solid;}
+.alert-box.alert-red{background:var(--red-bg);border-color:var(--red);}
+.alert-box.alert-amber{background:var(--amber-bg);border-color:#f59e0b;}
+.alert-box.alert-green{background:var(--green-bg);border-color:var(--green);}
+.alert-icon{font-size:18px;flex-shrink:0;margin-top:2px;}
+.alert-content{flex:1;}
+.alert-title{font-size:12px;font-weight:700;margin-bottom:3px;}
+.alert-detail{font-size:11px;color:var(--muted);line-height:1.6;}
+.alert-count{font-family:var(--mono);font-size:22px;font-weight:700;min-width:50px;text-align:right;align-self:center;}
+.alert-box.alert-red .alert-count{color:var(--red);}
+.alert-box.alert-amber .alert-count{color:#b85c00;}
+.daily-tracker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+.dt-card{background:var(--surface);border-radius:8px;padding:16px 18px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden;}
+.dt-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+.dt-card.dtc-blue::after{background:var(--blue);}
+.dt-card.dtc-green::after{background:var(--green);}
+.dt-card.dtc-amber::after{background:#f59e0b;}
+.dt-card.dtc-purple::after{background:var(--purple);}
+.dt-card-icon{font-size:22px;margin-bottom:6px;}
+.dt-card-val{font-family:var(--mono);font-size:32px;font-weight:700;line-height:1;}
+.dt-card.dtc-blue .dt-card-val{color:var(--blue);}
+.dt-card.dtc-green .dt-card-val{color:var(--green);}
+.dt-card.dtc-amber .dt-card-val{color:#b85c00;}
+.dt-card.dtc-purple .dt-card-val{color:var(--purple);}
+.dt-card-label{font-size:10px;font-family:var(--mono);letter-spacing:0.06em;text-transform:uppercase;color:var(--dim);margin-top:6px;}
+.dt-card-sub{font-size:10px;color:var(--muted);margin-top:3px;}
+.ld-ontrack{border-left:3px solid var(--green);}
+.ld-today{border-left:3px solid var(--blue);background:var(--blue-bg)!important;}
+.ld-overdue{border-left:3px solid #f59e0b;background:var(--amber-bg)!important;}
+.ld-critical{border-left:3px solid var(--red);background:var(--red-bg)!important;}
+.compliance-bar-lg{height:10px;border-radius:5px;background:var(--bg);overflow:hidden;margin:4px 0;}
+.compliance-bar-fill{height:100%;border-radius:5px;transition:width 0.8s ease;}
+.section-divider{display:flex;align-items:center;gap:12px;margin:20px 0 14px;font-size:10px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.manager-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.mgr-card{background:var(--surface);border-radius:8px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:4px;}
+.mgr-icon{font-size:20px;margin-bottom:4px;}
+.mgr-val{font-family:var(--mono);font-size:26px;font-weight:700;line-height:1;}
+.mgr-label{font-size:10px;font-family:var(--mono);letter-spacing:0.06em;text-transform:uppercase;color:var(--dim);}
+.mgr-sub{font-size:10px;color:var(--muted);}
+.detail-filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border);}
+.dfilter-label{font-family:var(--mono);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--dim);white-space:nowrap;margin-right:2px;}
+.dfilter-sel{font-family:var(--mono);font-size:10px;padding:4px 8px;border-radius:4px;border:1px solid var(--border2);background:var(--surface);color:var(--text);cursor:pointer;}
+.dfilter-sel:focus{outline:none;border-color:#888;}
+.dfilter-count{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);}
+.sla-rule-strip{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.sla-rule-card{flex:1;min-width:140px;border-radius:8px;padding:12px 14px;border:1px solid;display:flex;flex-direction:column;gap:3px;}
+.sla-rule-tag{font-size:9px;font-family:var(--mono);font-weight:700;letter-spacing:0.08em;}
+.sla-rule-days{font-size:16px;font-weight:700;}
+.sla-rule-sub{font-size:10px;color:var(--muted);}
+
+/* Compliance SLA rules */
+.sla-rule-strip-comp{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.sla-comp-card{flex:1;min-width:150px;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;}
+
+/* Responsive */
+@media(max-width:1100px){.bifurc-grid{grid-template-columns:repeat(2,1fr)}.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.grid-2{grid-template-columns:1fr}.main{padding:12px}.daily-tracker-grid{grid-template-columns:repeat(2,1fr)}.manager-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.manager-grid{grid-template-columns:1fr}}
+
+.scroll-top{position:fixed;bottom:20px;right:20px;width:36px;height:36px;background:var(--text);color:#fff;border:none;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.2);z-index:999;}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="uploadScreen">
+  <div class="upload-logo">AAALAY HOSTELS · MERITTO CRM LIVE DASHBOARD · AY 2026-27</div>
+  <div class="upload-card">
+    <div class="upload-title" id="loadingTitle">⏳ Loading CRM Data…</div>
+    <div class="upload-sub" id="loadingSub">Fetching live data from Google Sheets. Please wait a moment.</div>
+    <div id="loadingSpinner" style="margin:32px auto;width:48px;height:48px;border:4px solid rgba(245,158,11,0.2);border-top-color:#f59e0b;border-radius:50%;animation:spin 0.9s linear infinite;"></div>
+    <div id="loadingError" style="display:none;">
+      <div style="font-size:32px;margin-bottom:12px;">⚠️</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:20px;line-height:1.7;" id="loadingErrorMsg">Could not load data from Google Sheets.</div>
+      <button class="load-btn" onclick="fetchGoogleSheetsCsv()" style="max-width:280px;margin:0 auto;">↺ Try Again</button>
+    </div>
+    <div class="col-note" style="margin-top:24px;text-align:left;">
+      <div class="col-note-title">🔗 Live Data Source — Google Sheets</div>
+      <div class="col-note-body">Connected to AAALAY Meritto CRM Google Sheet (live).<br>Tabs shown: <strong style="color:#a0c0ff;">Hot Leads · Warm Leads · Followup Compliance · Discipline Control Tower</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardScreen" style="display:none;">
+  <div class="verdict-strip" id="verdictStrip">Loading…</div>
+
+  <nav class="nav">
+    <div class="nav-brand">AAALAY · CRM</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showTab('hot',this)">🔥 Hot Leads</button>
+      <button class="nav-tab" onclick="showTab('warm',this)">🌡 Warm Leads</button>
+      <button class="nav-tab" onclick="showTab('compliance',this)">📋 Followup Compliance</button>
+      <button class="nav-tab" onclick="showTab('discipline',this)">🎯 Discipline Control Tower</button>
+    </div>
+    <div class="nav-right">
+      <div class="file-pill"><div class="live-dot"></div><span id="navFilename">—</span></div>
+      <button class="reload-btn" onclick="reloadFile()">↺ Refresh</button>
+    </div>
+  </nav>
+
+  <!-- OWNER FILTER BAR -->
+  <div class="owner-filter-bar" id="ownerFilterBar" style="display:none;">
+    <span class="owner-filter-label">Lead Owner:</span>
+    <span class="owner-pill all-pill active" id="opill-all" onclick="applyOwnerFilter('all',this)">All Agents</span>
+    <div class="owner-filter-sep"></div>
+    <div id="ownerPillsContainer" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
+    <span class="owner-count-pill" id="ownerCountLabel"></span>
+  </div>
+
+  <div class="main">
+
+    <!-- ════ TAB 1: HOT LEADS ════ -->
+    <div class="tab-content active" id="tab-hot">
+      <div class="gdf-bar" id="gdf-hot">
+        <span class="gdf-label">📅 Date:</span>
+        <span class="gdf-pill active" data-tab="hot" data-preset="all" onclick="gdfApply('hot','all',this)">All Time</span>
+        <span class="gdf-pill" data-tab="hot" data-preset="today" onclick="gdfApply('hot','today',this)">Today</span>
+        <span class="gdf-pill" data-tab="hot" data-preset="yesterday" onclick="gdfApply('hot','yesterday',this)">Yesterday</span>
+        <span class="gdf-pill" data-tab="hot" data-preset="7" onclick="gdfApply('hot','7',this)">Last 7 Days</span>
+        <span class="gdf-pill" data-tab="hot" data-preset="14" onclick="gdfApply('hot','14',this)">Last 14 Days</span>
+        <span class="gdf-pill" data-tab="hot" data-preset="30" onclick="gdfApply('hot','30',this)">Last 30 Days</span>
+        <span class="gdf-pill" data-tab="hot" data-preset="thismonth" onclick="gdfApply('hot','thismonth',this)">This Month</span>
+        <span class="gdf-pill" data-tab="hot" data-preset="lastmonth" onclick="gdfApply('hot','lastmonth',this)">Last Month</span>
+        <div class="gdf-sep"></div>
+        <div class="gdf-custom-wrap">
+          <span class="gdf-label" style="margin:0;">Custom:</span>
+          <input type="date" class="gdf-input" id="gdf-hot-from" onchange="gdfApply('hot','custom',null)">
+          <span class="gdf-arrow">→</span>
+          <input type="date" class="gdf-input" id="gdf-hot-to" onchange="gdfApply('hot','custom',null)">
+        </div>
+        <button class="gdf-clear" onclick="gdfApply('hot','all',document.querySelector('#gdf-hot [data-preset=all]'))">✕ Clear</button>
+        <span class="gdf-count" id="gdf-hot-count">—</span>
+      </div>
+      <div class="section-label">Hot Leads — Immediate Action Required</div>
+
+      <!-- BIFURCATION CARDS -->
+      <div class="bifurc-grid" id="hotBifurcGrid"></div>
+
+      <!-- BIFURCATION TABLE -->
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header">
+          <div><div class="panel-title">🔥 Hot Lead Bifurcation — Owner × Sub-Stage</div>
+          <div class="panel-sub">Each cell = hot leads that agent owns in that sub-stage</div></div>
+          <span class="panel-badge badge-g" id="hotBifurcBadge">—</span>
+        </div>
+        <div class="panel-body" style="padding:0;overflow-x:auto;">
+          <table class="dt" id="hotBifurcTable">
+            <thead><tr id="hotBifurcHead"></tr></thead>
+            <tbody id="hotBifurcBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- HOT KPIs -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;" id="hotKpis"></div>
+
+      <!-- HOT TABLE -->
+      <div class="panel">
+        <div class="panel-header">
+          <div><div class="panel-title">All Hot Leads — Sorted by Priority</div></div>
+          <span class="panel-badge badge-g" id="hotAlertBadge">—</span>
+        </div>
+        <div class="substage-filter-bar" id="hotSubFilter">
+          <span class="substage-filter-label">Sub-stage:</span>
+          <span class="sub-pill hot-sub active" id="hsub-all" onclick="applyHotSubFilter('all',this)">All</span>
+          <div id="hotSubPills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          <span class="sub-filter-count" id="hotSubCount"></span>
+        </div>
+        <div class="panel-body" style="padding:0;overflow-x:auto;">
+          <table class="dt">
+            <thead><tr>
+              <th>#</th><th>Name</th><th style="color:var(--dim);">🔒 Contact</th><th>Owner</th><th>Sub-Stage</th>
+              <th>State / City</th><th>Age</th><th>Registered</th><th>Priority Action</th>
+            </tr></thead>
+            <tbody id="hotTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ TAB 2: WARM LEADS ════ -->
+    <div class="tab-content" id="tab-warm">
+      <div class="gdf-bar" id="gdf-warm">
+        <span class="gdf-label">📅 Date:</span>
+        <span class="gdf-pill active" data-tab="warm" data-preset="all" onclick="gdfApply('warm','all',this)">All Time</span>
+        <span class="gdf-pill" data-tab="warm" data-preset="today" onclick="gdfApply('warm','today',this)">Today</span>
+        <span class="gdf-pill" data-tab="warm" data-preset="yesterday" onclick="gdfApply('warm','yesterday',this)">Yesterday</span>
+        <span class="gdf-pill" data-tab="warm" data-preset="7" onclick="gdfApply('warm','7',this)">Last 7 Days</span>
+        <span class="gdf-pill" data-tab="warm" data-preset="14" onclick="gdfApply('warm','14',this)">Last 14 Days</span>
+        <span class="gdf-pill" data-tab="warm" data-preset="30" onclick="gdfApply('warm','30',this)">Last 30 Days</span>
+        <span class="gdf-pill" data-tab="warm" data-preset="thismonth" onclick="gdfApply('warm','thismonth',this)">This Month</span>
+        <span class="gdf-pill" data-tab="warm" data-preset="lastmonth" onclick="gdfApply('warm','lastmonth',this)">Last Month</span>
+        <div class="gdf-sep"></div>
+        <div class="gdf-custom-wrap">
+          <span class="gdf-label" style="margin:0;">Custom:</span>
+          <input type="date" class="gdf-input" id="gdf-warm-from" onchange="gdfApply('warm','custom',null)">
+          <span class="gdf-arrow">→</span>
+          <input type="date" class="gdf-input" id="gdf-warm-to" onchange="gdfApply('warm','custom',null)">
+        </div>
+        <button class="gdf-clear" onclick="gdfApply('warm','all',document.querySelector('#gdf-warm [data-preset=all]'))">✕ Clear</button>
+        <span class="gdf-count" id="gdf-warm-count">—</span>
+      </div>
+      <div class="section-label">Warm Leads — Nurture & Convert</div>
+
+      <div class="bifurc-grid" id="warmBifurcGrid"></div>
+
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header">
+          <div><div class="panel-title">🌡 Warm Lead Bifurcation — Owner × Sub-Stage</div>
+          <div class="panel-sub">Each cell = warm leads that agent owns in that sub-stage</div></div>
+          <span class="panel-badge badge-a" id="warmBifurcBadge">—</span>
+        </div>
+        <div class="panel-body" style="padding:0;overflow-x:auto;">
+          <table class="dt" id="warmBifurcTable">
+            <thead><tr id="warmBifurcHead"></tr></thead>
+            <tbody id="warmBifurcBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;" id="warmKpis"></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div><div class="panel-title">Sub-Stage Breakdown</div>
+            <div class="panel-sub">What is blocking each warm lead?</div></div>
+          </div>
+          <div class="panel-body" id="warmSubBars"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div><div class="panel-title">Conversion Sequences</div>
+            <div class="panel-sub">Which action sequence to use per sub-stage</div></div>
+          </div>
+          <div class="panel-body">
+            <div id="warmConvNotes"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div><div class="panel-title">All Warm Leads — Action by Sub-Stage</div></div>
+          <span class="panel-badge badge-a" id="warmAlertBadge">—</span>
+        </div>
+        <div class="substage-filter-bar" id="warmSubFilter">
+          <span class="substage-filter-label">Sub-stage:</span>
+          <span class="sub-pill warm-sub active" id="wsub-all" onclick="applyWarmSubFilter('all',this)">All</span>
+          <div id="warmSubPills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          <span class="sub-filter-count" id="warmSubCount"></span>
+        </div>
+        <div class="panel-body" style="padding:0;overflow-x:auto;">
+          <table class="dt">
+            <thead><tr>
+              <th>#</th><th>Name</th><th style="color:var(--dim);">🔒 Contact</th><th>Owner</th><th>Sub-Stage</th>
+              <th>State</th><th>Age</th><th>Registered</th><th>Sequence to Use</th>
+            </tr></thead>
+            <tbody id="warmTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ TAB 3: FOLLOWUP COMPLIANCE ════ -->
+    <div class="tab-content" id="tab-compliance">
+      <div class="section-label">Follow-up Compliance — Agent Control Tower · Hot ≤1d · Warm ≤2d · Cold ≤4d</div>
+
+      <!-- SLA RULES -->
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:150px;background:var(--red-bg);border:1px solid var(--red-border);border-radius:8px;padding:12px 14px;">
+          <div style="font-size:10px;font-family:var(--mono);font-weight:700;color:var(--red);">🔴 HOT LEAD SLA</div>
+          <div style="font-size:13px;font-weight:700;margin-top:4px;color:var(--red);">≤ 1 Day</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;">Days since Last Activity Date</div>
+        </div>
+        <div style="flex:1;min-width:150px;background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:8px;padding:12px 14px;">
+          <div style="font-size:10px;font-family:var(--mono);font-weight:700;color:var(--amber);">🟡 WARM LEAD SLA</div>
+          <div style="font-size:13px;font-weight:700;margin-top:4px;color:var(--amber);">≤ 2 Days</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;">Days since Last Activity Date</div>
+        </div>
+        <div style="flex:1;min-width:150px;background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:8px;padding:12px 14px;">
+          <div style="font-size:10px;font-family:var(--mono);font-weight:700;color:var(--blue);">🔵 COLD LEAD SLA</div>
+          <div style="font-size:13px;font-weight:700;margin-top:4px;color:var(--blue);">≤ 4 Days</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;">Days since Last Activity Date</div>
+        </div>
+        <div style="flex:1;min-width:150px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;">
+          <div style="font-size:10px;font-family:var(--mono);font-weight:700;color:var(--muted);">📐 FORMULA</div>
+          <div style="font-size:11px;font-weight:600;margin-top:4px;">On-time ÷ Total × 100</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;">🟢 ≥90% · 🟡 75–89% · 🔴 &lt;75%</div>
+        </div>
+      </div>
+
+      <!-- COMPLIANCE KPIs -->
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px;" id="complianceKpis"></div>
+
+      <!-- AGENT COMPLIANCE TABLE (main) -->
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">⚡ Agent Follow-up Compliance Dashboard</div>
+            <div class="panel-sub">Sorted by Compliance % ascending (worst first) · Daily control tower</div>
+          </div>
+          <span class="panel-badge badge-r" id="consistencyBadge">—</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="dt" style="min-width:900px;">
+            <thead>
+              <tr style="background:var(--surface2);">
+                <th style="min-width:130px;">Agent</th>
+                <th class="tr">Total<br>Leads</th>
+                <th class="tr" style="color:var(--green);">On-Time ✓<br><span style="font-weight:400;color:var(--dim);font-size:8px;">within SLA</span></th>
+                <th class="tr" style="color:var(--red);">Overdue ⚠<br><span style="font-weight:400;color:var(--dim);font-size:8px;">past SLA</span></th>
+                <th class="tr" style="color:var(--red);">🔴 Hot<br><span style="font-weight:400;color:var(--dim);font-size:8px;">≤1d SLA</span></th>
+                <th class="tr" style="color:var(--amber);">🟡 Warm<br><span style="font-weight:400;color:var(--dim);font-size:8px;">≤2d SLA</span></th>
+                <th class="tr" style="color:var(--blue);">🔵 Cold<br><span style="font-weight:400;color:var(--dim);font-size:8px;">≤4d SLA</span></th>
+                <th class="tr">Last Activity</th>
+                <th class="tr">Remark<br>Updated</th>
+                <th class="tr">Follow-up<br>Planned</th>
+                <th class="tr" style="min-width:120px;">Compliance %</th>
+              </tr>
+            </thead>
+            <tbody id="agentComplianceTable"></tbody>
+          </table>
+        </div>
+        <div style="padding:8px 16px;border-top:1px solid var(--border);font-size:10px;color:var(--dim);font-family:var(--mono);">
+          Days Since Last Follow-up = Today − Last Lead Activity Date &nbsp;·&nbsp; Remark Updated = Lead Remark not blank &nbsp;·&nbsp; Follow-up Planned = Lead Follow-Up Date exists
+        </div>
+      </div>
+
+      <!-- HOT & WARM PENDING TABLE -->
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">🔴🟡 Hot &amp; Warm Leads — Pending Follow-up by Agent</div>
+            <div class="panel-sub">Count of Hot and Warm leads per agent and how many are overdue now</div>
+          </div>
+        </div>
+        <div style="overflow-x:auto;" id="hotWarmPendingTable">
+          <div style="padding:20px;text-align:center;color:var(--muted);">Loading…</div>
+        </div>
+      </div>
+
+      <!-- OVERDUE MATRIX -->
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">🚨 Overdue Alert Matrix — Agent × Stage</div>
+            <div class="panel-sub">Each cell = overdue lead count. 🔴 Red = SLA breached · 🟢 Green = within SLA</div>
+          </div>
+          <span class="panel-badge badge-r" id="matrixBadge">—</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="dt" id="overdueMatrix" style="min-width:600px;">
+            <thead id="overdueMatrixHead"></thead>
+            <tbody id="overdueMatrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- OVERDUE LIST + COMPLIANCE CHART -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div><div class="panel-title">🔴 Overdue Leads — Full List</div>
+            <div class="panel-sub">Sorted by days overdue descending</div></div>
+            <span class="panel-badge badge-r" id="overdueCountBadge">—</span>
+          </div>
+          <div style="padding:0;max-height:420px;overflow-y:auto;" id="overdueList"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div><div class="panel-title">Compliance % by Agent — Hot / Warm / Cold</div>
+            <div class="panel-sub">Based on Last Activity Date vs SLA threshold per stage</div></div>
+          </div>
+          <div class="panel-body">
+            <div class="chart-wrap" style="height:280px;"><canvas id="complianceChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOLLOW-UP SPEED CHART -->
+      <div class="panel">
+        <div class="panel-header">
+          <div><div class="panel-title">⏱ Follow-up Speed Distribution — Days Since Last Activity</div>
+          <div class="panel-sub">How many leads fall in each activity-age bucket, split by stage</div></div>
+        </div>
+        <div class="panel-body">
+          <div class="chart-wrap" style="height:180px;"><canvas id="followupSpeedChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ TAB 4: DISCIPLINE CONTROL TOWER ════ -->
+    <div class="tab-content" id="tab-discipline">
+      <div class="section-label">🎯 Follow-up Discipline Control Tower — Accountability for Every Lead, Every Agent, Every Day</div>
+
+      <!-- SLA RULES -->
+      <div class="sla-rule-strip">
+        <div class="sla-rule-card" style="background:var(--red-bg);border-color:var(--red-border);">
+          <span class="sla-rule-tag" style="color:var(--red);">🔴 HOT LEAD</span>
+          <span class="sla-rule-days" style="color:var(--red);">+1 Day</span>
+          <span class="sla-rule-sub">Follow-up every day · Overdue if not called in 1d</span>
+        </div>
+        <div class="sla-rule-card" style="background:var(--amber-bg);border-color:var(--amber-border);">
+          <span class="sla-rule-tag" style="color:var(--amber);">🟡 WARM LEAD</span>
+          <span class="sla-rule-days" style="color:var(--amber);">+2 Days</span>
+          <span class="sla-rule-sub">Follow-up every 2 days · Overdue if not called in 2d</span>
+        </div>
+        <div class="sla-rule-card" style="background:var(--blue-bg);border-color:var(--blue-border);">
+          <span class="sla-rule-tag" style="color:var(--blue);">🔵 COLD LEAD</span>
+          <span class="sla-rule-days" style="color:var(--blue);">+4 Days</span>
+          <span class="sla-rule-sub">Follow-up every 4 days · Overdue if not called in 4d</span>
+        </div>
+        <div class="sla-rule-card" style="background:var(--surface2);border-color:var(--border);">
+          <span class="sla-rule-tag" style="color:var(--muted);">❌ LOST LEAD</span>
+          <span class="sla-rule-days" style="color:var(--muted);">+30 Days</span>
+          <span class="sla-rule-sub">Re-engage = Lost Active Date + 30d</span>
+        </div>
+        <div class="sla-rule-card" style="background:var(--surface2);border-color:var(--border);">
+          <span class="sla-rule-tag" style="color:var(--dim);">📐 FORMULA</span>
+          <span class="sla-rule-days" style="font-size:13px;color:var(--text);">Completed ÷ Due × 100</span>
+          <span class="sla-rule-sub">🟢 ≥90% Excellent · 🟡 75–89% Acceptable · 🔴 &lt;60% Intervention</span>
+        </div>
+      </div>
+
+      <!-- DISCIPLINE KPIs -->
+      <div class="section-divider">Lead Follow-up Compliance Summary</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px;" id="disciplineKpis"></div>
+
+      <!-- CALENDAR PRO COVERAGE -->
+      <div class="section-divider">Calendar Pro Coverage — Agent Follow-up Date Quality</div>
+      <div id="calProCoverage"></div>
+
+      <!-- DAILY TRACKER -->
+      <div class="section-divider">Daily Follow-up Activity Tracker</div>
+      <div class="daily-tracker-grid" id="dailyTrackerGrid"></div>
+
+      <!-- MANAGER CONTROL PANEL -->
+      <div class="section-divider">Manager Control Panel — Escalation View</div>
+      <div class="manager-grid" id="managerControlPanel"></div>
+
+      <!-- ALERTS -->
+      <div class="section-divider">🚨 Automated Alerts — Requires Immediate Action</div>
+      <div id="disciplineAlerts"></div>
+
+      <!-- AGENT PERFORMANCE TABLE -->
+      <div class="section-divider">Agent Performance Table — Sorted by Overdue Count (Worst First)</div>
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">⚡ Agent Follow-up Compliance Dashboard</div>
+            <div class="panel-sub">Compliance % = Completed Follow-ups ÷ Total Due Follow-ups · Sorted by Overdue (highest first)</div>
+          </div>
+          <span class="panel-badge badge-r" id="disciplineAgentBadge">—</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="dt" style="min-width:1000px;" id="disciplineAgentTable">
+            <thead><tr>
+              <th style="min-width:140px;">Agent Name</th>
+              <th class="tr">Total<br>Leads</th>
+              <th class="tr">Follow-ups<br>Due</th>
+              <th class="tr">Follow-ups<br>Completed</th>
+              <th class="tr">Overdue<br>Leads ↓</th>
+              <th class="tr">Critical<br>Leads</th>
+              <th class="tr" style="min-width:140px;">Compliance %</th>
+              <th class="tr">Avg Response<br>Time</th>
+              <th class="tr">Last Activity</th>
+            </tr></thead>
+            <tbody id="disciplineAgentTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LEAD DETAIL TABLE -->
+      <div class="section-divider">Lead Detail Table — Full Follow-up Status per Lead</div>
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">📋 Lead-Level Follow-up Status</div>
+            <div class="panel-sub">Every lead with its next follow-up due date, status, and agent. Color: 🟢 On Track · 🔵 Due Today · 🟠 Overdue · 🔴 Critical</div>
+          </div>
+          <span class="panel-badge badge-b" id="disciplineLeadBadge">—</span>
+        </div>
+        <div class="detail-filter-bar">
+          <span class="dfilter-label">Stage:</span>
+          <select class="dfilter-sel" id="df-stage" onchange="renderDisciplineLeadTable()">
+            <option value="">All Stages</option>
+            <option value="Hot Lead">Hot Lead</option>
+            <option value="Warm Lead - Decision Pending">Warm Lead</option>
+            <option value="Cold Lead">Cold Lead</option>
+            <option value="Lost">Lost</option>
+            <option value="Not Responding">Not Responding</option>
+          </select>
+          <span class="dfilter-label" style="margin-left:8px;">Agent:</span>
+          <select class="dfilter-sel" id="df-agent" onchange="renderDisciplineLeadTable()"></select>
+          <span class="dfilter-label" style="margin-left:8px;">Status:</span>
+          <select class="dfilter-sel" id="df-status" onchange="renderDisciplineLeadTable()">
+            <option value="">All Status</option>
+            <option value="On Track">🟢 On Track</option>
+            <option value="Due Today">🔵 Due Today</option>
+            <option value="Overdue">🟠 Overdue</option>
+            <option value="Critical">🔴 Critical</option>
+          </select>
+          <span class="dfilter-label" style="margin-left:8px;">Min Score:</span>
+          <select class="dfilter-sel" id="df-score" onchange="renderDisciplineLeadTable()">
+            <option value="">Any Score</option>
+            <option value="50">≥ 50</option>
+            <option value="70">≥ 70</option>
+            <option value="80">≥ 80</option>
+          </select>
+          <span class="dfilter-count" id="df-count">— leads shown</span>
+        </div>
+        <div style="overflow-x:auto;max-height:520px;overflow-y:auto;">
+          <table class="dt" style="min-width:1100px;">
+            <thead style="position:sticky;top:0;z-index:5;"><tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Agent</th>
+              <th>Lead Stage</th>
+              <th class="tr">Lead Score</th>
+              <th>Last Activity</th>
+              <th>Next Follow-up Due</th>
+              <th>Days Overdue</th>
+              <th>Follow-up Status</th>
+              <th>Note Count</th>
+              <th>Follow-up #</th>
+            </tr></thead>
+            <tbody id="disciplineLeadTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+  <button class="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// DATA LOADING — GOOGLE SHEETS
+// ══════════════════════════════════════════════════════
+const GSHEETS_BASE_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR_q2AJRalyIL2UeskeNZDYG0Och3ILAf3RtNnXs-BF_iz57XDsdu84R6odIuYwSc54s5Nw_1MFvTY6/pub?output=csv';
+
+let _lastFetchedAt = null;
+let charts = {};
+let rawRows = [];
+let activeOwner = 'all';
+let activeHotSub = 'all';
+let activeWarmSub = 'all';
+let globalMetrics = null;
+const gdfState = {};
+
+async function fetchGoogleSheetsCsv() {
+  document.getElementById('uploadScreen').style.display = 'flex';
+  document.getElementById('dashboardScreen').style.display = 'none';
+  document.getElementById('loadingTitle').textContent = '⏳ Loading CRM Data…';
+  document.getElementById('loadingSub').textContent = 'Fetching live data from Google Sheets. Please wait a moment.';
+  document.getElementById('loadingSpinner').style.display = 'block';
+  document.getElementById('loadingError').style.display = 'none';
+
+  const csvUrl = GSHEETS_BASE_URL + '&cachebust=' + Date.now();
+  try {
+    const response = await fetch(csvUrl);
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    const csvText = await response.text();
+    if (!csvText || csvText.trim().length < 10) throw new Error('Empty or invalid CSV received from Google Sheets.');
+    rawRows = parseCSV(csvText);
+    if (rawRows.length === 0) throw new Error('No data rows found. Check that the Google Sheet has data and is published correctly.');
+    _lastFetchedAt = new Date();
+    activeOwner = 'all'; activeHotSub = 'all'; activeWarmSub = 'all';
+    buildOwnerFilter();
+    const m = calculateMetrics(rawRows);
+    globalMetrics = m;
+    renderDashboard(m, 'Google Sheets (Live)');
+    const ts = _lastFetchedAt.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    const pill = document.getElementById('navFilename');
+    if (pill) pill.textContent = `Live · ${rawRows.length} rows · ${ts}`;
+  } catch (err) {
+    document.getElementById('loadingSpinner').style.display = 'none';
+    document.getElementById('loadingError').style.display = 'block';
+    document.getElementById('loadingTitle').textContent = '❌ Failed to Load Data';
+    document.getElementById('loadingSub').textContent = '';
+    document.getElementById('loadingErrorMsg').innerHTML = `<strong style="color:#f87171;">${err.message}</strong><br><br>Make sure your Google Sheet is published to the web:<br>File → Share → Publish to web → Entire Document → CSV → Publish`;
+  }
+}
+
+function reloadFile() {
+  rawRows = []; activeOwner = 'all'; activeHotSub = 'all'; activeWarmSub = 'all'; globalMetrics = null;
+  document.getElementById('ownerFilterBar').style.display = 'none';
+  Object.values(charts).forEach(c => { try { c.destroy(); } catch(e){} });
+  charts = {};
+  const pill = document.getElementById('navFilename');
+  if (pill) pill.textContent = '↺ Refreshing…';
+  fetchGoogleSheetsCsv();
+}
+
+fetchGoogleSheetsCsv();
+
+// ══════════════════════════════════════════════════════
+// CSV PARSING
+// ══════════════════════════════════════════════════════
+function parseCSV(text) {
+  const lines = text.split('\n').filter(l => l.trim());
+  const headers = parseLine(lines[0]).map(h => h.trim().replace(/^"|"$/g,''));
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const vals = parseLine(lines[i]);
+    const row = {};
+    headers.forEach((h,j) => row[h] = (vals[j]||'').trim().replace(/^"|"$/g,''));
+    delete row['Lead Score']; delete row['Lead Strength (Percentile)'];
+    if (row['Lead Stage'] || row['Registered Name']) rows.push(row);
+  }
+  return rows;
+}
+
+function parseLine(line) {
+  const r=[]; let cur='', inQ=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(c==='"'){inQ=!inQ;}
+    else if(c===','&&!inQ){r.push(cur);cur='';}
+    else cur+=c;
+  }
+  r.push(cur); return r;
+}
+
+// ══════════════════════════════════════════════════════
+// DATE FILTER ENGINE
+// ══════════════════════════════════════════════════════
+function gdfFilterRows(rows, tabId) {
+  const s = gdfState[tabId];
+  if (!s || s.preset === 'all') return rows;
+  let from = null, to = null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  if (s.preset === 'today') { from = new Date(today); to = new Date(today); to.setHours(23,59,59,999); }
+  else if (s.preset === 'yesterday') { from = new Date(today); from.setDate(from.getDate()-1); to = new Date(from); to.setHours(23,59,59,999); }
+  else if (s.preset === '7') { from = new Date(today); from.setDate(from.getDate()-6); to = new Date(today); to.setHours(23,59,59,999); }
+  else if (s.preset === '14') { from = new Date(today); from.setDate(from.getDate()-13); to = new Date(today); to.setHours(23,59,59,999); }
+  else if (s.preset === '30') { from = new Date(today); from.setDate(from.getDate()-29); to = new Date(today); to.setHours(23,59,59,999); }
+  else if (s.preset === 'thismonth') { from = new Date(today.getFullYear(),today.getMonth(),1); to = new Date(today.getFullYear(),today.getMonth()+1,0,23,59,59,999); }
+  else if (s.preset === 'lastmonth') { from = new Date(today.getFullYear(),today.getMonth()-1,1); to = new Date(today.getFullYear(),today.getMonth(),0,23,59,59,999); }
+  else if (s.preset === 'custom') {
+    if (s.from) { from = new Date(s.from); from.setHours(0,0,0,0); }
+    if (s.to) { to = new Date(s.to); to.setHours(23,59,59,999); }
+    if (!from && !to) return rows;
+  }
+  return rows.filter(r => {
+    const raw = (r['User Registration Date']||'').trim();
+    const d = parseRegDate(raw);
+    if (!d) return false;
+    if (from && d < from) return false;
+    if (to && d > to) return false;
+    return true;
+  });
+}
+
+function gdfPresetLabel(preset, s) {
+  if (preset==='all') return 'All Time';
+  if (preset==='today') return 'Today';
+  if (preset==='yesterday') return 'Yesterday';
+  if (preset==='7') return 'Last 7 Days';
+  if (preset==='14') return 'Last 14 Days';
+  if (preset==='30') return 'Last 30 Days';
+  if (preset==='thismonth') return 'This Month';
+  if (preset==='lastmonth') return 'Last Month';
+  if (preset==='custom') return `${s.from||'—'} → ${s.to||'—'}`;
+  return '';
+}
+
+function gdfUpdateUI(tabId, activeEl) {
+  document.querySelectorAll(`#gdf-${tabId} .gdf-pill`).forEach(p => p.classList.remove('active'));
+  if (activeEl) activeEl.classList.add('active');
+  const ownerRows = getFilteredRows();
+  const dateRows = gdfFilterRows(ownerRows, tabId);
+  const cnt = document.getElementById(`gdf-${tabId}-count`);
+  const s = gdfState[tabId] || { preset:'all' };
+  if (cnt) cnt.textContent = s.preset === 'all'
+    ? `${dateRows.length.toLocaleString()} leads`
+    : `${dateRows.length.toLocaleString()} of ${ownerRows.length.toLocaleString()} leads · ${gdfPresetLabel(s.preset, s)}`;
+}
+
+function gdfApply(tabId, preset, el) {
+  if (!gdfState[tabId]) gdfState[tabId] = { preset:'all', from:null, to:null };
+  gdfState[tabId].preset = preset;
+  if (preset === 'custom') {
+    gdfState[tabId].from = document.getElementById(`gdf-${tabId}-from`)?.value || null;
+    gdfState[tabId].to   = document.getElementById(`gdf-${tabId}-to`)?.value   || null;
+  } else {
+    gdfState[tabId].from = null; gdfState[tabId].to = null;
+    const fi = document.getElementById(`gdf-${tabId}-from`);
+    const ti = document.getElementById(`gdf-${tabId}-to`);
+    if (fi) fi.value = ''; if (ti) ti.value = '';
+  }
+  gdfUpdateUI(tabId, el);
+  const ownerRows = getFilteredRows();
+  const dateRows = gdfFilterRows(ownerRows, tabId);
+  const m = calculateMetrics(dateRows);
+  globalMetrics = m;
+  if (tabId === 'hot') setTimeout(() => renderHotTab(m), 30);
+  else if (tabId === 'warm') setTimeout(() => renderWarmTab(m), 30);
+}
+
+function gdfResetAll() {
+  ['hot','warm'].forEach(t => {
+    gdfState[t] = { preset:'all', from:null, to:null };
+    document.querySelectorAll(`#gdf-${t} .gdf-pill`).forEach(p => p.classList.remove('active'));
+    const allPill = document.querySelector(`#gdf-${t} .gdf-pill[data-preset="all"]`);
+    if (allPill) allPill.classList.add('active');
+    const fi = document.getElementById(`gdf-${t}-from`);
+    const ti = document.getElementById(`gdf-${t}-to`);
+    if (fi) fi.value = ''; if (ti) ti.value = '';
+    gdfUpdateUI(t, allPill);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// OWNER + SUB-STAGE FILTERS
+// ══════════════════════════════════════════════════════
+function ownerShort(ownerStr) {
+  const s = (ownerStr||'').trim();
+  if (!s || s.length > 120) return null;
+  const withEmail = s.match(/^([A-Za-z][A-Za-z .'-]{1,40})\s*\([^)]*@[^)]+\)$/);
+  if (withEmail) return withEmail[1].trim();
+  const plainName = s.match(/^[A-Za-z][A-Za-z .'-]{1,50}$/);
+  if (plainName) return s;
+  return null;
+}
+
+function getFilteredRows() {
+  if (activeOwner === 'all') return rawRows;
+  return rawRows.filter(r => ownerShort(r['Lead Owner']||'') === activeOwner);
+}
+
+function buildOwnerFilter() {
+  const container = document.getElementById('ownerPillsContainer');
+  if (!container) return;
+  const ownerCounts = {};
+  rawRows.forEach(r => {
+    const o = ownerShort(r['Lead Owner']||'');
+    if (!o) return;
+    ownerCounts[o] = (ownerCounts[o]||0)+1;
+  });
+  const sorted = Object.entries(ownerCounts).sort((a,b)=>b[1]-a[1]);
+  container.innerHTML = sorted.map(([o,n]) =>
+    `<span class="owner-pill" id="opill-${o.replace(/\s/g,'_')}" onclick="applyOwnerFilter('${o}',this)">${o} <span style="opacity:0.6;">(${n})</span></span>`
+  ).join('');
+  document.getElementById('ownerFilterBar').style.display = 'flex';
+  updateOwnerCountLabel();
+}
+
+function applyOwnerFilter(owner, el) {
+  document.querySelectorAll('.owner-pill').forEach(p=>p.classList.remove('active'));
+  activeOwner = owner; activeHotSub = 'all'; activeWarmSub = 'all';
+  el.classList.add('active');
+  updateOwnerCountLabel();
+  const filtered = getFilteredRows();
+  const m = calculateMetrics(filtered);
+  globalMetrics = m;
+  renderDashboard(m, document.getElementById('navFilename').textContent);
+  const activeTab = document.querySelector('.tab-content.active');
+  if (activeTab) {
+    const tabId = activeTab.id.replace('tab-','');
+    if (tabId !== 'overview') showTab(tabId, document.querySelector('.nav-tab.active'));
+  }
+}
+
+function updateOwnerCountLabel() {
+  const el = document.getElementById('ownerCountLabel');
+  if (!el) return;
+  const filtered = getFilteredRows();
+  el.textContent = activeOwner === 'all'
+    ? `Showing all ${filtered.length} leads · ${[...new Set(rawRows.map(r=>ownerShort(r['Lead Owner']||'')).filter(Boolean))].length} agents`
+    : `${filtered.length} leads · ${activeOwner}`;
+}
+
+function buildHotSubPills(hotLeads) {
+  const subs = [...new Set(hotLeads.map(r=>(r['Lead Sub Stage']||'').trim()))].filter(Boolean).sort();
+  document.getElementById('hotSubPills').innerHTML = subs.map(s => {
+    const n = hotLeads.filter(r=>(r['Lead Sub Stage']||'').trim()===s).length;
+    return `<span class="sub-pill hot-sub" id="hsub-${s.replace(/\W/g,'_')}" onclick="applyHotSubFilter('${s}',this)">${s} <span style="opacity:0.55;">(${n})</span></span>`;
+  }).join('');
+  document.getElementById('hsub-all').classList.toggle('active', activeHotSub==='all');
+  updateHotSubCount(hotLeads);
+}
+
+function applyHotSubFilter(sub, el) {
+  document.querySelectorAll('#hotSubFilter .sub-pill').forEach(p=>p.classList.remove('active'));
+  activeHotSub = sub; el.classList.add('active');
+  if (!globalMetrics) return;
+  renderHotTable(globalMetrics);
+}
+
+function updateHotSubCount(hotLeads) {
+  const filtered = activeHotSub==='all' ? hotLeads : hotLeads.filter(r=>(r['Lead Sub Stage']||'').trim()===activeHotSub);
+  const el = document.getElementById('hotSubCount');
+  if (el) el.textContent = `${filtered.length} of ${hotLeads.length} shown`;
+}
+
+function buildWarmSubPills(warmLeads) {
+  const subs = [...new Set(warmLeads.map(r=>(r['Lead Sub Stage']||'').trim()))].filter(Boolean).sort();
+  document.getElementById('warmSubPills').innerHTML = subs.map(s => {
+    const n = warmLeads.filter(r=>(r['Lead Sub Stage']||'').trim()===s).length;
+    return `<span class="sub-pill warm-sub" id="wsub-${s.replace(/\W/g,'_')}" onclick="applyWarmSubFilter('${s}',this)">${s} <span style="opacity:0.55;">(${n})</span></span>`;
+  }).join('');
+  document.getElementById('wsub-all').classList.toggle('active', activeWarmSub==='all');
+  updateWarmSubCount(warmLeads);
+}
+
+function applyWarmSubFilter(sub, el) {
+  document.querySelectorAll('#warmSubFilter .sub-pill').forEach(p=>p.classList.remove('active'));
+  activeWarmSub = sub; el.classList.add('active');
+  if (!globalMetrics) return;
+  renderWarmTable(globalMetrics);
+}
+
+function updateWarmSubCount(warmLeads) {
+  const filtered = activeWarmSub==='all' ? warmLeads : warmLeads.filter(r=>(r['Lead Sub Stage']||'').trim()===activeWarmSub);
+  const el = document.getElementById('warmSubCount');
+  if (el) el.textContent = `${filtered.length} of ${warmLeads.length} shown`;
+}
+
+// ══════════════════════════════════════════════════════
+// BIFURCATION TABLE + CARDS
+// ══════════════════════════════════════════════════════
+function buildBifurcTable(leads, stageType, headId, bodyId, badgeId) {
+  const subSet = [...new Set(leads.map(r=>(r['Lead Sub Stage']||'').trim()))].filter(Boolean).sort();
+  const ownerSet = [...new Set(leads.map(r=>ownerShort(r['Lead Owner']||'')).filter(Boolean))].sort();
+  const matrix = {};
+  leads.forEach(r => {
+    const o = ownerShort(r['Lead Owner']||'?');
+    const s = (r['Lead Sub Stage']||'').trim();
+    if (!matrix[o]) matrix[o] = {};
+    matrix[o][s] = (matrix[o][s]||0)+1;
+  });
+  const isHot = stageType === 'hot';
+  const accentColor = isHot ? 'var(--green)' : 'var(--amber)';
+  const headBg = isHot ? 'var(--green-bg)' : 'var(--amber-bg)';
+  document.getElementById(headId).innerHTML =
+    `<th style="background:var(--surface2);white-space:nowrap;">Agent</th>` +
+    subSet.map(s=>`<th class="tr" style="background:${headBg};font-size:9px;white-space:nowrap;max-width:100px;color:${accentColor};">${s}</th>`).join('') +
+    `<th class="tr" style="background:var(--surface2);">Total</th>`;
+  const colTotals = {}; let grandTotal = 0;
+  const bodyRows = ownerSet.map(o => {
+    let rowTotal = 0;
+    const cells = subSet.map(s => {
+      const n = matrix[o]?.[s]||0; rowTotal += n; colTotals[s] = (colTotals[s]||0)+n;
+      const bg = n>0 ? (isHot ? 'rgba(26,107,58,0.08)' : 'rgba(184,92,0,0.08)') : '';
+      const fw = n>0 ? 'font-weight:600;' : 'color:var(--dim);';
+      return `<td class="tm tr" style="${bg?`background:${bg};`:''}${fw}">${n>0?n:'—'}</td>`;
+    }).join('');
+    grandTotal += rowTotal;
+    return `<tr><td class="fw6" style="white-space:nowrap;">${o}</td>${cells}<td class="tm tr fw6" style="color:${accentColor};">${rowTotal}</td></tr>`;
+  }).join('');
+  const footCells = subSet.map(s=>`<td class="tm tr fw6" style="color:${accentColor};background:var(--surface2);">${colTotals[s]||0}</td>`).join('');
+  const footRow = `<tr style="border-top:2px solid var(--border2);"><td class="fw6" style="background:var(--surface2);color:var(--muted);">TOTAL</td>${footCells}<td class="tm tr fw6" style="background:var(--surface2);color:${accentColor};">${grandTotal}</td></tr>`;
+  document.getElementById(bodyId).innerHTML = bodyRows + footRow;
+  if (badgeId) document.getElementById(badgeId).textContent = `${grandTotal} leads · ${ownerSet.length} agents · ${subSet.length} sub-stages`;
+}
+
+function buildBifurcCards(leads, stageType, gridId) {
+  const isHot = stageType === 'hot';
+  const subCounts = {};
+  leads.forEach(r => { const s=(r['Lead Sub Stage']||'').trim()||'Unknown'; subCounts[s]=(subCounts[s]||0)+1; });
+  const HOT_META = {
+    'Hostel Visit Completed':{icon:'🏠',badge:'CLOSE NOW',bClass:'vr',priority:1,desc:'Closure call to parent — highest urgency'},
+    'Follow Up For Confirmation':{icon:'📞',badge:'CALL TODAY',bClass:'va',priority:2,desc:'Every 2 days with urgency script'},
+    'Scheduled Visit':{icon:'📅',badge:'CONFIRM',bClass:'vb',priority:3,desc:'Confirm 24hrs before — assign ground exec'},
+    'Interested For Booking/ Requirement Received':{icon:'✅',badge:'CONVERT',bClass:'vb',priority:4,desc:'Convert to scheduled visit in 3 days'},
+  };
+  const WARM_META = {
+    'Waiting For Confirmation':{icon:'⏳',badge:'SEQUENCE C',bClass:'va',priority:1,desc:'Touch every 3 days with urgency'},
+    'College Admission Yet To Confirm':{icon:'🎓',badge:'MONITOR',bClass:'vb',priority:2,desc:'Check-in every 10 days'},
+    'Comparing Options':{icon:'⚡',badge:'URGENT',bClass:'vr',priority:3,desc:'High competitor risk — call immediately'},
+    'Request For Call Back':{icon:'📲',badge:'CALL EXACT TIME',bClass:'vr',priority:4,desc:'Zero tolerance — call at exact time'},
+    'Lead Cold/inactive':{icon:'❄️',badge:'REACTIVATE',bClass:'va',priority:5,desc:'Final attempt before archive'},
+    'Waiting For The Payment':{icon:'💳',badge:'COLLECT NOW',bClass:'vr',priority:6,desc:'Daily follow-up — escalate at 48hrs'},
+  };
+  const META = isHot ? HOT_META : WARM_META;
+  const cards = [];
+  cards.push(`<div class="bifurc-card bc-all">
+    <div class="bifurc-label">Total ${isHot?'Hot':'Warm'} Leads</div>
+    <div class="bifurc-num">${leads.length}</div>
+    <div class="bifurc-sub">All sub-stages · ${[...new Set(leads.map(r=>ownerShort(r['Lead Owner']||'')).filter(Boolean))].length} agents</div>
+    <span class="bifurc-badge ${isHot?'vg':'va'}" style="background:${isHot?'var(--green-bg)':'var(--amber-bg)'};color:${isHot?'var(--green)':'var(--amber)'};border:1px solid ${isHot?'var(--green-border)':'var(--amber-border)'};">FULL PIPELINE</span>
+  </div>`);
+  const subEntries = Object.entries(subCounts).sort((a,b)=>(META[a[0]]?.priority??99)-(META[b[0]]?.priority??99));
+  subEntries.forEach(([sub,n]) => {
+    const meta = META[sub]||{icon:'📌',badge:'ACTION',bClass:'va',desc:'Follow standard sequence'};
+    const bc = isHot ? 'bc-hot' : 'bc-warm';
+    cards.push(`<div class="bifurc-card ${bc}" onclick="selectBifurcSub('${sub}','${stageType}')" id="bcard-${stageType}-${sub.replace(/\W/g,'_')}">
+      <div class="bifurc-label">${meta.icon} ${sub}</div>
+      <div class="bifurc-num">${n}</div>
+      <div class="bifurc-sub">${meta.desc}</div>
+      <span class="bifurc-badge ${meta.bClass}" style="background:${isHot?'var(--green-bg)':'var(--amber-bg)'};color:${isHot?'var(--green)':'var(--amber)'};border:1px solid ${isHot?'var(--green-border)':'var(--amber-border)'};">${meta.badge}</span>
+    </div>`);
+  });
+  document.getElementById(gridId).innerHTML = cards.join('');
+}
+
+function selectBifurcSub(sub, stageType) {
+  if (stageType === 'hot') {
+    const pill = document.getElementById('hsub-all');
+    const targetPill = document.getElementById('hsub-'+sub.replace(/\W/g,'_'));
+    if (activeHotSub === sub) { applyHotSubFilter('all', pill); }
+    else { if (targetPill) applyHotSubFilter(sub, targetPill); else { activeHotSub = sub; if (globalMetrics) renderHotTable(globalMetrics); } }
+    document.querySelectorAll('[id^="bcard-hot-"]').forEach(c=>c.classList.remove('selected-hot'));
+    if (activeHotSub !== 'all') document.getElementById('bcard-hot-'+sub.replace(/\W/g,'_'))?.classList.add('selected-hot');
+  } else {
+    const pill = document.getElementById('wsub-all');
+    const targetPill = document.getElementById('wsub-'+sub.replace(/\W/g,'_'));
+    if (activeWarmSub === sub) { applyWarmSubFilter('all', pill); }
+    else { if (targetPill) applyWarmSubFilter(sub, targetPill); else { activeWarmSub = sub; if (globalMetrics) renderWarmTable(globalMetrics); } }
+    document.querySelectorAll('[id^="bcard-warm-"]').forEach(c=>c.classList.remove('selected-warm'));
+    if (activeWarmSub !== 'all') document.getElementById('bcard-warm-'+sub.replace(/\W/g,'_'))?.classList.add('selected-warm');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// DATE UTILITIES
+// ══════════════════════════════════════════════════════
+function parseRegDate(s) {
+  try { const m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return new Date(+m[3],+m[2]-1,+m[1]); } catch(e){}
+  return null;
+}
+function daysSince(s) { const d=parseRegDate(s); if(!d) return 0; return Math.floor((Date.now()-d.getTime())/86400000); }
+function fmtDate(s) { const m=s.match(/(\d+)\/(\d+)\/(\d+)/); if(m) return `${m[1]}/${m[2]}/${m[3].slice(2)}`; return s.substring(0,10); }
+
+function parseDateFlexible(s) {
+  if (!s) return null;
+  s = s.trim();
+  let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if (m) return new Date(+m[3], +m[2]-1, +m[1]);
+  m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  m = s.match(/^(\d{1,2})[\/\-]([A-Za-z]{3})[\/\-](\d{4})/);
+  if (m) { const months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11}; return new Date(+m[3], months[m[2].toLowerCase()]||0, +m[1]); }
+  const d = new Date(s); return isNaN(d) ? null : d;
+}
+function parseAnyDate(str) { if (!str||!str.trim()) return null; return parseDateFlexible(str.trim()); }
+function toDateKey(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function addDays(d, n) { const r=new Date(d.getTime()); r.setDate(r.getDate()+n); return r; }
+function fmt(d) { if(!d) return '—'; return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getFullYear()).slice(2)}`; }
+
+// ══════════════════════════════════════════════════════
+// METRICS ENGINE
+// ══════════════════════════════════════════════════════
+const HOT_PRIORITY = {
+  'Hostel Visit Completed':{rank:1,action:'Closure call to PARENT within 24hrs',color:'red'},
+  'Follow Up For Confirmation':{rank:2,action:'Call every 2 days — urgency + availability script',color:'amber'},
+  'Scheduled Visit':{rank:3,action:'Confirm visit 24hrs before — assign ground exec',color:'amber'},
+  'Interested For Booking/ Requirement Received':{rank:4,action:'Convert to scheduled visit within 3 days',color:'blue'},
+};
+const WARM_SEQUENCES = {
+  'Waiting For Confirmation':'Sequence C — touch every 3 days with urgency',
+  'College Admission Yet To Confirm':'Sequence C — every 10 days, call on result day',
+  'Comparing Options':'Sequence D — USP comparison message + visit invite',
+  'Request For Call Back':'⚠ Call at EXACT time requested — zero tolerance',
+  'Lead Cold/inactive':'Final re-engagement attempt, then archive if no response',
+  'Waiting For The Payment':'🔴 Daily follow-up — escalate to Akash at 48 hrs',
+};
+
+function calculateMetrics(rows) {
+  const m = {
+    total:rows.length, rows,
+    byStage:{}, bySubStage:{}, byState:{}, byCity:{}, byWeek:{},
+    hot:[], warm:[], payment:[], cold:[], notResponding:[], lost:[], untouched:[],
+    slaBreaches:{critical:[],highRisk:[]},
+    bookingDone:0, retention:0, lateral:0,
+    byTrafficChannel:{}, byPublisher:{}, byCampaign:{},
+  };
+  rows.forEach(r => {
+    const stage=(r['Lead Stage']||'').trim();
+    const sub=(r['Lead Sub Stage']||'').trim();
+    const state=(r['State']||'').trim();
+    const city=(r['City']||'').trim();
+    const regDate=r['User Registration Date']||'';
+    const days=daysSince(regDate);
+    m.byStage[stage]=(m.byStage[stage]||0)+1;
+    m.bySubStage[sub]=(m.bySubStage[sub]||0)+1;
+    const ch=(r['Primary Traffic Channel']||'').trim()||'(Not Set)';
+    if(!m.byTrafficChannel[ch]) m.byTrafficChannel[ch]={total:0,bookings:0,hot:0,warm:0,lost:0};
+    m.byTrafficChannel[ch].total++;
+    if(state&&!state.toLowerCase().includes('not available')) m.byState[state]=(m.byState[state]||0)+1;
+    if(city&&!city.toLowerCase().includes('not available')) m.byCity[city]=(m.byCity[city]||0)+1;
+    const d=parseRegDate(regDate);
+    if(d){const wk=`${d.getFullYear()}-W${String(Math.ceil((d.getDate()+new Date(d.getFullYear(),d.getMonth(),1).getDay())/7)).padStart(2,'0')}`;m.byWeek[wk]=(m.byWeek[wk]||0)+1;}
+    if(sub==='Booking Done') m.bookingDone++;
+    if(sub==='Retention Done') m.retention++;
+    if(sub==='Lateral Booking') m.lateral++;
+    if(stage==='Hot Lead') m.hot.push({...r,days});
+    else if(stage==='Warm Lead - Decision Pending') m.warm.push({...r,days});
+    else if(stage==='Payment') m.payment.push({...r,days});
+    else if(stage==='Cold Lead') m.cold.push({...r,days});
+    else if(stage==='Not Responding') m.notResponding.push({...r,days});
+    else if(stage==='Lost') m.lost.push({...r,days});
+    else if(stage==='Untouched') m.untouched.push({...r,days});
+    if(stage==='Hot Lead'&&sub==='Hostel Visit Completed'&&days>=1) m.slaBreaches.critical.push({name:r['Registered Name'],stage,sub,days,msg:`Visit done ${days} day${days>1?'s':''} ago — closure call overdue`});
+    else if(stage==='Hot Lead'&&sub==='Follow Up For Confirmation'&&days>=7) m.slaBreaches.highRisk.push({name:r['Registered Name'],stage,sub,days,msg:`Stuck in Follow Up for ${days} days — needs review`});
+    else if(stage==='Untouched'&&days>=0) m.slaBreaches.critical.push({name:r['Registered Name'],stage,sub:'Untouched',days,msg:`Untouched for ${days} days — call within 4 hours`});
+  });
+  m.convRate=m.total>0?(m.bookingDone/m.total*100).toFixed(1):0;
+  m.paymentPending=m.payment.filter(r=>!['Booking Done','Retention Done','Lateral Booking'].includes((r['Lead Sub Stage']||'').trim())).length;
+  m.leakageCount=m.lost.length+m.notResponding.length+m.cold.length;
+  m.leakageRate=m.total>0?(m.leakageCount/m.total*100).toFixed(1):0;
+  m.hotActionable=m.hot.filter(r=>{const sub=(r['Lead Sub Stage']||'').trim();return['Hostel Visit Completed','Follow Up For Confirmation'].includes(sub);}).length;
+  return m;
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER DASHBOARD
+// ══════════════════════════════════════════════════════
+function renderDashboard(m, filename) {
+  document.getElementById('uploadScreen').style.display = 'none';
+  document.getElementById('dashboardScreen').style.display = 'block';
+  document.getElementById('navFilename').textContent = filename;
+  document.getElementById('ownerFilterBar').style.display = 'flex';
+  updateOwnerCountLabel();
+  gdfResetAll();
+  renderVerdictStrip(m);
+  // Render the active tab (hot is first/default)
+  setTimeout(() => renderHotTab(m), 80);
+}
+
+function renderVerdictStrip(m) {
+  const strip = document.getElementById('verdictStrip');
+  const booked = m.bookingDone;
+  const pend = m.paymentPending;
+  const crit = m.slaBreaches.critical.length;
+  let msg = `${m.total} leads · ${booked} bookings done · ${m.hot.length} hot · ${m.warm.length} warm · ${pend} payment pending · ${crit} SLA breaches`;
+  if (crit > 3 || pend > 10) { strip.className='verdict-strip red'; msg='⚠ CRITICAL · '+msg; }
+  else if (crit > 0 || pend > 0) { strip.className='verdict-strip amber'; msg='⚠ ACTION NEEDED · '+msg; }
+  else { strip.className='verdict-strip green'; msg='✓ HEALTHY · '+msg; }
+  strip.textContent = msg;
+}
+
+// ══════════════════════════════════════════════════════
+// HOT LEADS TAB
+// ══════════════════════════════════════════════════════
+function renderHotTab(m) {
+  buildBifurcCards(m.hot,'hot','hotBifurcGrid');
+  buildBifurcTable(m.hot,'hot','hotBifurcHead','hotBifurcBody','hotBifurcBadge');
+  buildHotSubPills(m.hot);
+  const kpis = [
+    {tag:'Total Hot Leads',val:m.hot.length,sub:'All sub-stages combined',color:'green',v:'vg',vt:'ACTIVE'},
+    {tag:'Visit Completed',val:m.hot.filter(r=>(r['Lead Sub Stage']||'').trim()==='Hostel Visit Completed').length,sub:'Closure call within 24 hrs — call PARENT',color:'red',v:'vr',vt:'HIGHEST PRIORITY'},
+    {tag:'Follow Up Pending',val:m.hot.filter(r=>(r['Lead Sub Stage']||'').trim()==='Follow Up For Confirmation').length,sub:'Call every 2 days with urgency script',color:'amber',v:'va',vt:'CALL TODAY'},
+    {tag:'Scheduled Visit',val:m.hot.filter(r=>(r['Lead Sub Stage']||'').trim()==='Scheduled Visit').length,sub:'Confirm 24hrs before — assign ground exec',color:'blue',v:'vb',vt:'CONFIRM TODAY'},
+  ];
+  document.getElementById('hotKpis').innerHTML = kpis.map(k=>`
+    <div class="kpi-card ${k.color}">
+      <div class="kpi-tag">${k.tag}</div>
+      <div class="kpi-number">${k.val}</div>
+      <div class="kpi-sub">${k.sub}</div>
+      <div class="kpi-verdict ${k.v}">${k.vt}</div>
+    </div>`).join('');
+  document.getElementById('hotAlertBadge').textContent = `${m.hot.length} hot leads · ${m.hotActionable} need action today`;
+  renderHotTable(m);
+}
+
+function renderHotTable(m) {
+  const filtered = activeHotSub==='all' ? m.hot : m.hot.filter(r=>(r['Lead Sub Stage']||'').trim()===activeHotSub);
+  updateHotSubCount(m.hot);
+  const sorted = [...filtered].sort((a,b) => {
+    const pa=HOT_PRIORITY[a['Lead Sub Stage']]?.rank??9;
+    const pb=HOT_PRIORITY[b['Lead Sub Stage']]?.rank??9;
+    return pa-pb;
+  });
+  document.getElementById('hotTable').innerHTML = sorted.map((r,i) => {
+    const sub=(r['Lead Sub Stage']||'').trim();
+    const p=HOT_PRIORITY[sub]||{action:'Standard follow-up',color:'blue'};
+    const badgeClass=p.color==='red'?'badge-r':p.color==='amber'?'badge-a':'badge-b';
+    const days=r.days??0;
+    return `<tr>
+      <td class="tm c-m" style="font-size:11px;">${i+1}</td>
+      <td class="fw6">${r['Registered Name']||'—'}</td>
+      <td class="tm"><span style="font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:10px;background:var(--surface2);color:var(--dim);border:1px solid var(--border);">🔒 Hidden</span></td>
+      <td class="c-m" style="font-size:11px;white-space:nowrap;">${ownerShort(r['Lead Owner']||'—')||'—'}</td>
+      <td><span class="stage-badge sb-hot">${sub||'—'}</span></td>
+      <td class="c-m" style="font-size:11px;">${r['State']||'—'} / ${r['City']||'—'}</td>
+      <td class="tm tr" style="font-size:11px;color:${days>7?'var(--red)':days>3?'var(--amber)':'var(--muted)'};">${days}d</td>
+      <td class="c-m" style="font-size:11px;">${fmtDate(r['User Registration Date']||'')}</td>
+      <td><span class="panel-badge ${badgeClass}" style="font-size:10px;">${p.action}</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--muted);">No hot leads match this filter</td></tr>';
+}
+
+// ══════════════════════════════════════════════════════
+// WARM LEADS TAB
+// ══════════════════════════════════════════════════════
+function renderWarmTab(m) {
+  buildBifurcCards(m.warm,'warm','warmBifurcGrid');
+  buildBifurcTable(m.warm,'warm','warmBifurcHead','warmBifurcBody','warmBifurcBadge');
+  buildWarmSubPills(m.warm);
+  const subCounts={};
+  m.warm.forEach(r=>{const s=(r['Lead Sub Stage']||'').trim();subCounts[s]=(subCounts[s]||0)+1;});
+  const kpis=[
+    {tag:'Total Warm Leads',val:m.warm.length,sub:'All sub-stages combined',color:'amber',v:'va',vt:'NURTURE QUEUE'},
+    {tag:'Waiting Confirmation',val:subCounts['Waiting For Confirmation']||0,sub:'Touch every 3 days — urgency script',color:'amber',v:'va',vt:'SEQUENCE C'},
+    {tag:'Admission Pending',val:subCounts['College Admission Yet To Confirm']||0,sub:'Check-in every 10 days',color:'blue',v:'vb',vt:'MONITOR'},
+    {tag:'Comparing Options',val:subCounts['Comparing Options']||0,sub:'High competitor risk — call immediately',color:'red',v:'vr',vt:'SEQUENCE D'},
+  ];
+  document.getElementById('warmKpis').innerHTML = kpis.map(k=>`
+    <div class="kpi-card ${k.color}">
+      <div class="kpi-tag">${k.tag}</div>
+      <div class="kpi-number">${k.val}</div>
+      <div class="kpi-sub">${k.sub}</div>
+      <div class="kpi-verdict ${k.v}">${k.vt}</div>
+    </div>`).join('');
+  const max=Math.max(...Object.values(subCounts),1);
+  document.getElementById('warmSubBars').innerHTML = Object.entries(subCounts).sort((a,b)=>b[1]-a[1]).map(([sub,n])=>`
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;">
+        <span class="fw6">${sub}</span><span class="tm c-m">${n}</span>
+      </div>
+      <div class="mbw"><div class="mbt"><div class="mbf" style="width:${n/max*100}%;background:var(--amber)"></div></div></div>
+    </div>`).join('');
+  document.getElementById('warmConvNotes').innerHTML = Object.entries(WARM_SEQUENCES).map(([sub,seq])=>{
+    const n=subCounts[sub]||0; if(!n) return '';
+    const isUrgent=seq.startsWith('⚠')||seq.startsWith('🔴');
+    return `<div style="margin-bottom:10px;padding:10px;background:${isUrgent?'var(--red-bg)':'var(--amber-bg)'};border-radius:5px;border:1px solid ${isUrgent?'var(--red-border)':'var(--amber-border)'};">
+      <div style="font-size:12px;font-weight:600;color:${isUrgent?'var(--red)':'var(--amber)'};">${sub} <span style="font-family:var(--mono);font-size:11px;">(${n})</span></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px;">${seq}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('warmAlertBadge').textContent = `${m.warm.length} warm leads in nurture`;
+  renderWarmTable(m);
+}
+
+function renderWarmTable(m) {
+  const filtered=activeWarmSub==='all'?m.warm:m.warm.filter(r=>(r['Lead Sub Stage']||'').trim()===activeWarmSub);
+  updateWarmSubCount(m.warm);
+  const sorted=[...filtered].sort((a,b)=>{
+    const order=['Waiting For The Payment','Comparing Options','Request For Call Back','Waiting For Confirmation','College Admission Yet To Confirm','Lead Cold/inactive'];
+    const ia=order.indexOf((a['Lead Sub Stage']||'').trim());const ib=order.indexOf((b['Lead Sub Stage']||'').trim());
+    return(ia===-1?99:ia)-(ib===-1?99:ib);
+  });
+  const days=r=>r.days??0;
+  document.getElementById('warmTable').innerHTML = sorted.map((r,i)=>{
+    const sub=(r['Lead Sub Stage']||'').trim();
+    const seq=WARM_SEQUENCES[sub]||'Sequence C — weekly nurture touch';
+    const isUrgent=seq.startsWith('⚠')||seq.startsWith('🔴');
+    const d=days(r);
+    return `<tr>
+      <td class="tm c-m" style="font-size:11px;">${i+1}</td>
+      <td class="fw6">${r['Registered Name']||'—'}</td>
+      <td class="tm"><span style="font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:10px;background:var(--surface2);color:var(--dim);border:1px solid var(--border);">🔒 Hidden</span></td>
+      <td class="c-m" style="font-size:11px;white-space:nowrap;">${ownerShort(r['Lead Owner']||'—')||'—'}</td>
+      <td><span class="stage-badge sb-warm">${sub||'—'}</span></td>
+      <td class="c-m" style="font-size:11px;">${r['State']||'—'}</td>
+      <td class="tm tr" style="font-size:11px;color:${d>14?'var(--red)':d>7?'var(--amber)':'var(--muted)'};">${d}d</td>
+      <td class="c-m" style="font-size:11px;">${fmtDate(r['User Registration Date']||'')}</td>
+      <td style="font-size:11px;color:${isUrgent?'var(--red)':'var(--muted)'};">${seq.replace('⚠ ','').replace('🔴 ','')}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--muted);">No warm leads match this filter</td></tr>';
+}
+
+// ══════════════════════════════════════════════════════
+// COMPLIANCE TAB
+// ══════════════════════════════════════════════════════
+const SLA_DAYS_BY_STAGE = { hot:1, warm:2, cold:4, other:4 };
+const ACTIVITY_COL_CANDIDATES = ['Last Lead Activity Date','Last User Activity Date','Last Modified Date','Last Activity Date','Last Activity','Last Call Date','Last Contact Date','Updated At','Last Updated'];
+const REMARK_COL_CANDIDATES = ['Lead Remark','Remark','Last Remark','Comments','Notes','Last Lead Activity Date','Last User Activity Date'];
+const FOLLOWUP_COL_CANDIDATES = ['Lead Follow-Up Date','Follow-Up Date','Next Follow Up Date','Follow Up Date','Followup Date','Next Followup Date'];
+
+function getStageClass(stage) {
+  const s=(stage||'').toLowerCase();
+  if(s.includes('hot')) return 'hot';
+  if(s.includes('warm')) return 'warm';
+  if(s.includes('cold')||s.includes('not responding')||s.includes('untouched')) return 'cold';
+  return 'other';
+}
+
+function getSlaLimit(sc) { return SLA_DAYS_BY_STAGE[sc]??3; }
+
+function getColVal(row, candidates) {
+  for(const col of candidates){const v=(row[col]||'').trim();if(v&&v.toLowerCase()!=='na') return v;}
+  return '';
+}
+
+function daysSinceDate(dateStr) {
+  if(!dateStr||!dateStr.trim()) return null;
+  const d=parseDateFlexible(dateStr);
+  if(!d||isNaN(d)) return null;
+  return Math.floor((Date.now()-d.getTime())/86400000);
+}
+
+function computeLeadCompliance(r) {
+  const age=r.days!==undefined?r.days:daysSince(r['User Registration Date']||'');
+  const fc=parseInt(r['Followup Count']||'0',10)||0;
+  const stageClass=getStageClass(r['Lead Stage']||'');
+  const slaLimit=getSlaLimit(stageClass);
+  const hasWaAlt=Object.entries(r).some(([k,v])=>k!=='Lead Stage'&&typeof v==='string'&&v.toLowerCase().includes('whatsapp'));
+  const commentUpdated=fc>=1;
+  const compliant=fc>=1&&age<=slaLimit;
+  const overdue=!compliant&&!hasWaAlt&&age>slaLimit;
+  const approaching=!compliant&&!overdue&&age===slaLimit&&fc===0;
+  return{age,fc,stageClass,slaLimit,hasWaAlt,commentUpdated,compliant,overdue,approaching};
+}
+
+function renderComplianceTab(m) {
+  const rows=getFilteredRows().filter(r=>ownerShort(r['Lead Owner']||'')!==null);
+  const agentMap={};
+  const STAGE_CLASSES=['hot','warm','cold','other'];
+  rows.forEach(r=>{
+    const agent=ownerShort(r['Lead Owner']||'')||'Unknown';
+    if(!agentMap[agent]){
+      agentMap[agent]={};
+      STAGE_CLASSES.forEach(sc=>agentMap[agent][sc]={total:0,compliant:0,overdue:0,approaching:0,waAlt:0,overdueLeads:[]});
+      agentMap[agent]._all={total:0,compliant:0,overdue:0,approaching:0,waAlt:0};
+    }
+    const comp=computeLeadCompliance(r);
+    const sc=comp.stageClass;
+    const bucket=agentMap[agent][sc];
+    const all=agentMap[agent]._all;
+    bucket.total++;all.total++;
+    if(comp.compliant){bucket.compliant++;all.compliant++;}
+    else if(comp.hasWaAlt){bucket.waAlt++;all.waAlt++;}
+    if(comp.overdue){bucket.overdue++;all.overdue++;bucket.overdueLeads.push({...r,_comp:comp});}
+    if(comp.approaching){bucket.approaching++;all.approaching++;}
+  });
+  const agents=Object.entries(agentMap).sort((a,b)=>{
+    const aP=a[1]._all.total>0?a[1]._all.compliant/a[1]._all.total:1;
+    const bP=b[1]._all.total>0?b[1]._all.compliant/b[1]._all.total:1;
+    return aP-bP;
+  });
+  const totalLeads=rows.length;
+  const totalCompliant=agents.reduce((s,[,a])=>s+a._all.compliant,0);
+  const totalOverdue=agents.reduce((s,[,a])=>s+a._all.overdue,0);
+  const totalWa=agents.reduce((s,[,a])=>s+a._all.waAlt,0);
+  const totalHotOD=agents.reduce((s,[,a])=>s+a.hot.overdue,0);
+  const totalWarmOD=agents.reduce((s,[,a])=>s+a.warm.overdue,0);
+  const overallPct=totalLeads>0?Math.round(totalCompliant/totalLeads*100):0;
+  const inclWaPct=totalLeads>0?Math.round((totalCompliant+totalWa)/totalLeads*100):0;
+  const kpis=[
+    {tag:'Overall Compliance %',val:overallPct+'%',sub:`${totalCompliant} of ${totalLeads} within SLA`,color:overallPct>=75?'green':overallPct>=50?'amber':'red',v:overallPct>=75?'vg':overallPct>=50?'va':'vr',vt:overallPct>=75?'ON TRACK':'NEEDS WORK'},
+    {tag:'Incl. WA Alternate',val:inclWaPct+'%',sub:`+${totalWa} leads reached via WhatsApp`,color:inclWaPct>=80?'green':'amber',v:inclWaPct>=80?'vg':'va',vt:'COMBINED RATE'},
+    {tag:'Total Overdue',val:totalOverdue,sub:`Past SLA — no call, no WA`,color:totalOverdue>10?'red':totalOverdue>3?'amber':'green',v:totalOverdue>10?'vr':totalOverdue>3?'va':'vg',vt:totalOverdue>0?'ACTION TODAY':'ALL CLEAR'},
+    {tag:'Hot Overdue (>1d)',val:totalHotOD,sub:`Highest urgency — call every day`,color:totalHotOD>0?'red':'green',v:totalHotOD>0?'vr':'vg',vt:totalHotOD>0?'CRITICAL':'CLEAR'},
+    {tag:'Warm Overdue (>2d)',val:totalWarmOD,sub:`Call within 2 days — competitor risk`,color:totalWarmOD>5?'red':totalWarmOD>0?'amber':'green',v:totalWarmOD>5?'vr':totalWarmOD>0?'va':'vg',vt:totalWarmOD>0?'URGENT':'CLEAR'},
+  ];
+  document.getElementById('complianceKpis').innerHTML=kpis.map(k=>`
+    <div class="kpi-card ${k.color}">
+      <div class="kpi-tag">${k.tag}</div>
+      <div class="kpi-number">${k.val}</div>
+      <div class="kpi-sub">${k.sub}</div>
+      <div class="kpi-verdict ${k.v}">${k.vt}</div>
+    </div>`).join('');
+
+  // Overdue Alert Matrix
+  const STAGES_DISPLAY=[{key:'hot',label:'Hot Lead',sla:'1d',th:'c-r'},{key:'warm',label:'Warm Lead',sla:'2d',th:'c-a'},{key:'cold',label:'Cold Lead',sla:'4d',th:'c-b'}];
+  document.getElementById('overdueMatrixHead').innerHTML=`<tr>
+    <th style="background:var(--surface2);min-width:130px;">Agent</th>
+    ${STAGES_DISPLAY.map(s=>`<th class="tr matrix-cell" style="background:var(--surface2);"><span class="${s.th}" style="font-weight:700;">${s.label}</span><br><span style="color:var(--dim);font-size:9px;font-weight:400;">SLA ${s.sla} · overdue</span></th>`).join('')}
+    <th class="tr matrix-cell" style="background:var(--surface2);">Overall<br><span style="color:var(--dim);font-size:9px;font-weight:400;">compliance %</span></th>
+    <th class="tr matrix-cell" style="background:var(--surface2);">WA Sent</th>
+    <th style="background:var(--surface2);">Status</th>
+  </tr>`;
+  document.getElementById('overdueMatrixBody').innerHTML=agents.map(([agent,a])=>{
+    const allPct=a._all.total>0?Math.round(a._all.compliant/a._all.total*100):0;
+    const inclPct=a._all.total>0?Math.round((a._all.compliant+a._all.waAlt)/a._all.total*100):0;
+    const stageCells=STAGES_DISPLAY.map(s=>{
+      const b=a[s.key];const od=b.overdue;const ap=b.approaching;
+      let cls,icon,lbl;
+      if(od>0){cls='mc-red';icon='🔴';lbl='OVERDUE';}
+      else if(ap>0){cls='mc-amber';icon='🟡';lbl='NEARING';}
+      else if(b.total===0){cls='mc-gray';icon='—';lbl='NO LEADS';}
+      else{cls='mc-green';icon='✓';lbl='WITHIN SLA';}
+      return `<td class="matrix-cell ${cls}" style="text-align:center;"><span class="mc-icon">${icon}</span><span class="mc-num">${od>0?od:b.total>0?'✓':'—'}</span><span class="mc-label">${lbl}${b.total>0?' · '+b.total+' leads':''}</span></td>`;
+    }).join('');
+    const pctColor=allPct>=75?'var(--green)':allPct>=50?'var(--amber)':'var(--red)';
+    const overallStatus=a._all.overdue>0?`<span class="panel-badge badge-r">⚠ ${a._all.overdue} OVERDUE</span>`:`<span class="panel-badge badge-g">✓ ON TRACK</span>`;
+    return `<tr>
+      <td class="fw6" style="padding:10px 12px;white-space:nowrap;">${agent}<br><span style="font-size:10px;color:var(--muted);font-weight:400;">${a._all.total} total leads</span></td>
+      ${stageCells}
+      <td class="matrix-cell tr tm fw6" style="color:${pctColor};">${allPct}%<br><span style="font-size:9px;font-weight:400;color:var(--dim);">incl WA: ${inclPct}%</span></td>
+      <td class="matrix-cell tr tm" style="color:var(--amber);">${a._all.waAlt}</td>
+      <td style="padding:10px 12px;">${overallStatus}</td>
+    </tr>`;
+  }).join('')||`<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted);">No data — load a CSV with Lead Owner column</td></tr>`;
+  document.getElementById('matrixBadge').textContent=`${agents.length} agents · ${totalOverdue} overdue · ${overallPct}% compliant`;
+
+  // Agent Consistency Table
+  const colTemplate='180px repeat(3,1fr) 90px 70px 90px 100px';
+  const headerHtml=`<div class="acs-row" style="grid-template-columns:${colTemplate};">
+    <div class="acs-head">Agent</div>
+    <div class="acs-head" style="color:var(--red);">🔴 Hot (1d SLA)</div>
+    <div class="acs-head" style="color:var(--amber);">🟡 Warm (2d SLA)</div>
+    <div class="acs-head" style="color:var(--blue);">🔵 Cold (4d SLA)</div>
+    <div class="acs-head tr">Overall %</div>
+    <div class="acs-head tr">WA Sent</div>
+    <div class="acs-head tr">Timeline ✓</div>
+    <div class="acs-head tr">Oldest Lead</div>
+  </div>`;
+  const STAGE_CLASSES2=['hot','warm','cold','other'];
+  const bodyRows=agents.map(([agent,a])=>{
+    const allPct=a._all.total>0?Math.round(a._all.compliant/a._all.total*100):0;
+    const pctColor=allPct>=75?'var(--green)':allPct>=50?'var(--amber)':'var(--red)';
+    const stageBlock=(sc)=>{
+      const b=a[sc];
+      if(b.total===0) return `<div class="acs-stage-block"><span style="font-size:11px;color:var(--dim);">No leads</span></div>`;
+      const pct=Math.round(b.compliant/b.total*100);
+      const barColor=pct>=75?'var(--green)':pct>=50?'var(--amber)':'var(--red)';
+      const pills=[];
+      if(b.overdue>0) pills.push(`<span class="acs-pill" style="background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);">⚠ ${b.overdue} overdue</span>`);
+      if(b.approaching>0) pills.push(`<span class="acs-pill" style="background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);">⏰ ${b.approaching} nearing</span>`);
+      if(b.waAlt>0) pills.push(`<span class="acs-pill" style="background:var(--surface2);color:var(--muted);border:1px solid var(--border);">WA ${b.waAlt}</span>`);
+      return `<div class="acs-stage-block">
+        <div class="acs-pct-row"><div class="acs-pct-bar"><div class="acs-pct-fill" style="width:${pct}%;background:${barColor};"></div></div><span class="acs-pct-val" style="color:${barColor};">${pct}%</span></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:2px;">${b.compliant}/${b.total} within SLA</div>
+        <div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:4px;">${pills.join('')}</div>
+      </div>`;
+    };
+    const allOverdue=STAGE_CLASSES2.flatMap(sc=>a[sc]?.overdueLeads||[]);
+    const oldestAge=allOverdue.length?Math.max(...allOverdue.map(r=>r._comp?.age||0)):null;
+    const oldestStr=oldestAge!==null?`<span style="color:var(--red);font-family:var(--mono);font-weight:700;">${oldestAge}d</span>`:`<span style="color:var(--green);">—</span>`;
+    const commentDone=rows.filter(r=>ownerShort(r['Lead Owner']||'')===agent&&parseInt(r['Followup Count']||'0',10)>=1).length;
+    const commentTotal=a._all.total;
+    const commentPct=commentTotal>0?Math.round(commentDone/commentTotal*100):0;
+    return `<div class="acs-row" style="grid-template-columns:${colTemplate};">
+      <div class="acs-cell" style="flex-direction:column;align-items:flex-start;gap:2px;">
+        <span class="fw6" style="font-size:13px;">${agent}</span>
+        <span class="acs-overall" style="color:${pctColor};">${allPct}%</span>
+        <span style="font-size:10px;color:var(--muted);">${a._all.total} leads total</span>
+      </div>
+      ${stageBlock('hot')}${stageBlock('warm')}${stageBlock('cold')}
+      <div class="acs-cell tr" style="flex-direction:column;align-items:flex-end;gap:3px;">
+        <span style="font-family:var(--mono);font-size:18px;font-weight:700;color:${pctColor};">${allPct}%</span>
+        <div style="width:50px;height:5px;background:var(--bg);border-radius:2px;overflow:hidden;"><div style="width:${allPct}%;height:100%;background:${pctColor};border-radius:2px;"></div></div>
+      </div>
+      <div class="acs-cell tr tm" style="color:var(--amber);font-size:13px;font-weight:600;">${a._all.waAlt}</div>
+      <div class="acs-cell tr" style="flex-direction:column;align-items:flex-end;gap:2px;">
+        <span style="font-family:var(--mono);font-size:13px;font-weight:600;color:${commentPct>=80?'var(--green)':commentPct>=50?'var(--amber)':'var(--red)'};">${commentPct}%</span>
+        <span style="font-size:10px;color:var(--muted);">${commentDone}/${commentTotal}</span>
+      </div>
+      <div class="acs-cell tr">${oldestStr}</div>
+    </div>`;
+  }).join('')||`<div style="padding:20px;text-align:center;color:var(--muted);">No agent data found</div>`;
+  document.getElementById('agentComplianceTable').innerHTML=headerHtml+bodyRows;
+  document.getElementById('consistencyBadge').textContent=`${agents.length} agents · worst-first`;
+
+  // Hot & Warm Pending Follow-up table
+  const hwMap={};
+  rows.forEach(r=>{
+    const ag=ownerShort(r['Lead Owner']||'')||'Unknown';
+    if(!hwMap[ag]) hwMap[ag]={hotTotal:0,hotOverdue:0,warmTotal:0,warmOverdue:0};
+    const comp=computeLeadCompliance(r);
+    const actionable=comp.overdue||comp.approaching;
+    const stageKey=comp.stageClass;
+    if(stageKey==='hot'){hwMap[ag].hotTotal++;if(actionable) hwMap[ag].hotOverdue++;}
+    else if(stageKey==='warm'){hwMap[ag].warmTotal++;if(actionable) hwMap[ag].warmOverdue++;}
+  });
+  const hwSorted=Object.entries(hwMap).filter(([,d])=>d.hotTotal+d.warmTotal>0).sort((a,b)=>(b[1].hotOverdue+b[1].warmOverdue)-(a[1].hotOverdue+a[1].warmOverdue));
+  const hwEl=document.getElementById('hotWarmPendingTable');
+  if(hwEl){
+    hwEl.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:12px;">
+      <thead><tr style="background:var(--surface2);">
+        <th style="padding:7px 10px;text-align:left;font-weight:700;min-width:110px;">Agent</th>
+        <th class="tr" style="padding:7px 10px;font-weight:700;color:var(--red);">🔴 Hot Leads</th>
+        <th class="tr" style="padding:7px 10px;font-weight:700;color:var(--red);">Hot Overdue</th>
+        <th class="tr" style="padding:7px 10px;font-weight:700;color:var(--amber);">🟡 Warm Leads</th>
+        <th class="tr" style="padding:7px 10px;font-weight:700;color:var(--amber);">Warm Overdue</th>
+        <th class="tr" style="padding:7px 10px;font-weight:700;">Total Pending</th>
+      </tr></thead>
+      <tbody>
+      ${hwSorted.map(([ag,d])=>{
+        const totalOD=d.hotOverdue+d.warmOverdue;
+        const rowBg=totalOD>0?'background:var(--red-bg);':'';
+        return `<tr style="${rowBg}border-bottom:1px solid var(--border);">
+          <td style="padding:7px 10px;font-weight:600;">${ag}</td>
+          <td class="tr" style="padding:7px 10px;font-family:var(--mono);">${d.hotTotal}</td>
+          <td class="tr" style="padding:7px 10px;font-family:var(--mono);color:${d.hotOverdue>0?'var(--red)':'var(--muted)'};">${d.hotOverdue}</td>
+          <td class="tr" style="padding:7px 10px;font-family:var(--mono);">${d.warmTotal}</td>
+          <td class="tr" style="padding:7px 10px;font-family:var(--mono);color:${d.warmOverdue>0?'var(--amber)':'var(--muted)'};">${d.warmOverdue}</td>
+          <td class="tr" style="padding:7px 10px;font-family:var(--mono);font-weight:700;color:${totalOD>0?'var(--red)':'var(--muted)'};">${totalOD}</td>
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table>`;
+  }
+
+  // Overdue list
+  const overdueAll=agents.flatMap(([,a])=>STAGE_CLASSES2.flatMap(sc=>a[sc]?.overdueLeads||[])).sort((a,b)=>(b._comp?.age||0)-(a._comp?.age||0));
+  const overdueEl=document.getElementById('overdueList');
+  if(overdueEl){
+    if(overdueAll.length===0){
+      overdueEl.innerHTML='<div style="padding:24px;text-align:center;color:var(--green);font-weight:600;">✓ No overdue leads — all agents within SLA</div>';
+    } else {
+      const stageColors={'hot':'var(--green)','warm':'var(--amber)','cold':'var(--blue)','other':'var(--dim)'};
+      overdueEl.innerHTML=`<div style="padding:0 16px;">${overdueAll.slice(0,80).map(r=>{
+        const comp=r._comp;
+        const stageColor=stageColors[comp.stageClass]||'var(--muted)';
+        const slaLabel=`SLA: ${comp.slaLimit}d · ${comp.age}d since activity`;
+        return `<div class="overdue-list-item">
+          <div style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:${stageColor};"></div>
+          <div style="flex:1;">
+            <div class="overdue-name">${r['Registered Name']||'—'} <span style="font-size:10px;color:var(--muted);font-weight:400;">· ${ownerShort(r['Lead Owner']||'—')||'—'}</span></div>
+            <div class="overdue-detail">${(r['Lead Stage']||'').trim()} · ${(r['Lead Sub Stage']||'').trim()||'—'} · ${r['State']||'—'}</div>
+          </div>
+          <div style="text-align:right;min-width:90px;">
+            <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--red);">${comp.age||0}d old</div>
+            <div style="font-size:9px;font-family:var(--mono);color:${stageColor};">${slaLabel}</div>
+            <div style="font-size:10px;color:var(--dim);">${comp.fc} follow-up${comp.fc!==1?'s':''}</div>
+          </div>
+          <div style="min-width:90px;text-align:right;"><span style="font-family:var(--mono);font-size:10px;color:var(--dim);">🔒 Secured</span></div>
+        </div>`;
+      }).join('')}${overdueAll.length>80?`<div style="padding:10px 0;color:var(--dim);font-size:11px;text-align:center;">… and ${overdueAll.length-80} more</div>`:''}</div>`;
+    }
+  }
+  document.getElementById('overdueCountBadge').textContent=`${overdueAll.length} overdue`;
+
+  // Build compliance chart
+  buildComplianceChart(agents);
+  buildFollowupSpeedChart(rows);
+}
+
+function buildComplianceChart(agents) {
+  dc('complianceChart');
+  const sorted=[...agents].sort((a,b)=>{
+    const ap=a[1]._all.total>0?a[1]._all.compliant/a[1]._all.total:1;
+    const bp=b[1]._all.total>0?b[1]._all.compliant/b[1]._all.total:1;
+    return ap-bp;
+  });
+  const labels=sorted.map(([a])=>a.split(' ')[0]);
+  const hotPct=sorted.map(([,a])=>a.hot.total>0?Math.round(a.hot.compliant/a.hot.total*100):0);
+  const warmPct=sorted.map(([,a])=>a.warm.total>0?Math.round(a.warm.compliant/a.warm.total*100):0);
+  const coldPct=sorted.map(([,a])=>a.cold.total>0?Math.round(a.cold.compliant/a.cold.total*100):0);
+  charts.complianceChart=new Chart(document.getElementById('complianceChart'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Hot (1d SLA)',data:hotPct,backgroundColor:'rgba(200,53,42,0.75)',borderRadius:3,borderSkipped:false},
+      {label:'Warm (2d SLA)',data:warmPct,backgroundColor:'rgba(184,92,0,0.65)',borderRadius:3,borderSkipped:false},
+      {label:'Cold (4d SLA)',data:coldPct,backgroundColor:'rgba(26,75,140,0.6)',borderRadius:3,borderSkipped:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{color:'#6b6860',font:{size:10},padding:10}},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.y}% compliance`}}},scales:{x:{ticks:{color:'#6b6860',font:{size:9}},grid:{display:false}},y:{max:100,ticks:{color:'#6b6860',font:{size:10},callback:v=>v+'%'},grid:{color:'rgba(0,0,0,0.05)'}}}}
+  });
+}
+
+function buildFollowupSpeedChart(rows) {
+  dc('followupSpeedChart');
+  const stages=['hot','warm','cold'];
+  const binLabels=['Same day','1 day','2 days','3–4 days','5–7 days','8d+'];
+  const datasets=stages.map((sc,i)=>{
+    const colors=['rgba(200,53,42,0.7)','rgba(184,92,0,0.7)','rgba(26,75,140,0.7)'];
+    const bins=[0,0,0,0,0,0];
+    rows.filter(r=>getStageClass(r['Lead Stage']||'')===sc).forEach(r=>{
+      const age=r.days!==undefined?r.days:daysSince(r['User Registration Date']||'');
+      const fc=parseInt(r['Followup Count']||'0',10)||0;
+      if(fc<1) return;
+      if(age===0) bins[0]++;
+      else if(age===1) bins[1]++;
+      else if(age===2) bins[2]++;
+      else if(age<=4) bins[3]++;
+      else if(age<=7) bins[4]++;
+      else bins[5]++;
+    });
+    return{label:sc.charAt(0).toUpperCase()+sc.slice(1)+' Lead',data:bins,backgroundColor:colors[i],borderRadius:3,borderSkipped:false};
+  });
+  charts.followupSpeedChart=new Chart(document.getElementById('followupSpeedChart'),{
+    type:'bar',
+    data:{labels:binLabels,datasets},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{color:'#6b6860',font:{size:10},padding:8}}},scales:{x:{ticks:{color:'#6b6860',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#6b6860',font:{size:10}},grid:{color:'rgba(0,0,0,0.05)'},beginAtZero:true}}}
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// DISCIPLINE CONTROL TOWER TAB
+// ══════════════════════════════════════════════════════
+const FU_CYCLE = { hot:1, warm:2, cold:4, lost:30, other:4 };
+
+function getFuCycle(stage) {
+  const s=(stage||'').toLowerCase();
+  if(s.includes('hot')) return 1;
+  if(s.includes('warm')) return 2;
+  if(s.includes('cold')||s.includes('not responding')||s.includes('untouched')) return 4;
+  if(s.includes('lost')) return 30;
+  return 4;
+}
+
+function parseCalendarProEntries(val) {
+  if(!val||typeof val!=='string'||val.trim().toLowerCase()==='na') return [];
+  const entries=[];
+  const re=/(\d{2}\/\d{2}\/\d{4})\s+(\d{1,2}:\d{2}\s+[APap][Mm])\s+\((\w+)\)/g;
+  let m;
+  while((m=re.exec(val))!==null){
+    const[,dateStr,timeStr,statusRaw]=m;
+    const status=statusRaw.toLowerCase();
+    try{
+      const dt=new Date(`${dateStr.split('/').reverse().join('-')}T${convertTo24(timeStr)}`);
+      if(!isNaN(dt)) entries.push({dt,status});
+    }catch(e){}
+  }
+  return entries;
+}
+
+function convertTo24(timeStr) {
+  const[time,ampm]=timeStr.trim().split(/\s+/);
+  let[h,min]=time.split(':').map(Number);
+  const isPm=ampm.toUpperCase()==='PM';
+  if(isPm&&h!==12) h+=12;
+  if(!isPm&&h===12) h=0;
+  return `${String(h).padStart(2,'0')}:${String(min).padStart(2,'0')}:00`;
+}
+
+function resolveNextDue(r, baseDate, cycle, stageKey) {
+  const fuRaw=(r['Lead Follow-Up Date']||r['Follow-Up Date']||r['Followup Date']||'').trim();
+  const entries=parseCalendarProEntries(fuRaw);
+  const upcoming=entries.filter(e=>e.status==='upcoming').sort((a,b)=>a.dt-b.dt);
+  const overdueEntries=entries.filter(e=>e.status==='overdue');
+  const isActiveStage=['hot','warm','cold'].includes(stageKey);
+  if(upcoming.length>0) return{nextDue:upcoming[0].dt,calSource:'calendar_pro',hasOverdueEntry:overdueEntries.length>0,missingFU:false};
+  if(overdueEntries.length>0){const latest=overdueEntries.sort((a,b)=>b.dt-a.dt)[0];return{nextDue:latest.dt,calSource:'calendar_pro_overdue',hasOverdueEntry:true,missingFU:false};}
+  return{nextDue:baseDate?addDays(baseDate,cycle):null,calSource:'sla_estimate',hasOverdueEntry:false,missingFU:isActiveStage};
+}
+
+let _disciplineRows=[];
+
+function computeDisciplineFields(rows) {
+  const today=new Date(); today.setHours(0,0,0,0); const todayMs=today.getTime();
+  const ACTIVITY_COLS=['Last Lead Activity Date','Last User Activity Date','Last Modified Date','Last User Activity Date/Time','Last Activity Date','Last Activity','Last Call Date','Last Contact Date','Updated At','Last Updated'];
+  const LOST_DATE_COLS=['Lost Lead Active Date','Lost Date','Lead Lost Date'];
+  const SCORE_COLS=['Lead Score','Score','Lead Strength'];
+  const NOTES_COLS=['Note Count','Notes Count','Comment Count','Timeline Count'];
+  const FU_COUNT_COLS=['Follow-up Count','Followup Count','Follow Up Count','Followups'];
+  const FIRST_TP_TIME_COLS=['First User Touchpoint Time','First Touchpoint Time','First Touch Time','First User Activity Date/Time','First Activity Date','First User Activity Date'];
+  const REMARK_DATE_COLS=['Lead Remark Date','Remark Date','Last Remark Date','Last Lead Activity Date','Last User Activity Date','Last Modified Date'];
+  return rows.map(r=>{
+    const stage=(r['Lead Stage']||'').trim();
+    const stageKey=getStageClass(stage);
+    const cycle=getFuCycle(stage);
+    const agent=ownerShort(r['Lead Owner']||'')||'—';
+    let lastActStr='';
+    for(const col of ACTIVITY_COLS){const v=(r[col]||'').trim();if(v&&v.toLowerCase()!=='na'&&parseAnyDate(v)){lastActStr=v;break;}}
+    const lastActDate=parseAnyDate(lastActStr);
+    let lostDateStr='';
+    for(const col of LOST_DATE_COLS){const v=(r[col]||'').trim();if(v&&v.toLowerCase()!=='na'){lostDateStr=v;break;}}
+    const lostDate=parseAnyDate(lostDateStr);
+    const regDate=parseAnyDate(r['User Registration Date']||'');
+    const baseDate=lastActDate||lostDate||regDate;
+    const daysSinceAct=baseDate?Math.floor((todayMs-baseDate.getTime())/86400000):null;
+    const{nextDue,calSource,hasOverdueEntry,missingFU}=resolveNextDue(r,baseDate,cycle,stageKey);
+    const daysOverdue=nextDue?Math.floor((todayMs-nextDue.getTime())/86400000):null;
+    let fuStatus='Unknown';
+    if(calSource==='calendar_pro_overdue'){fuStatus='Critical';}
+    else if(nextDue){
+      if(daysOverdue<0) fuStatus='On Track';
+      else if(daysOverdue===0) fuStatus='Due Today';
+      else if(daysOverdue>0&&daysOverdue<=cycle) fuStatus='Overdue';
+      else fuStatus='Critical';
+    }
+    if(missingFU&&fuStatus==='Unknown') fuStatus='Overdue';
+    let scoreVal=0;
+    for(const col of SCORE_COLS){const v=parseInt(r[col]||'0',10);if(!isNaN(v)&&v>0){scoreVal=v;break;}}
+    let noteCount=0;
+    for(const col of NOTES_COLS){const v=parseInt(r[col]||'0',10);if(!isNaN(v)){noteCount=v;break;}}
+    if(!noteCount) noteCount=parseInt(r['Followup Count']||'0',10)||0;
+    let fuCount=0;
+    for(const col of FU_COUNT_COLS){const v=parseInt(r[col]||'0',10);if(!isNaN(v)){fuCount=v;break;}}
+    let firstTpStr='';
+    for(const col of FIRST_TP_TIME_COLS){if(r[col]&&r[col].trim()){firstTpStr=r[col].trim();break;}}
+    const firstTpDate=parseAnyDate(firstTpStr);
+    const remarkText=(r['Lead Remark']||'').trim();
+    const remarkHasContent=remarkText.length>0&&remarkText.toLowerCase()!=='na';
+    let remarkDateStr='';
+    for(const col of REMARK_DATE_COLS){const v=(r[col]||'').trim();if(v&&v.toLowerCase()!=='na'&&parseAnyDate(v)){remarkDateStr=v;break;}}
+    const hasRemark=remarkHasContent||(r['Last Lead Activity Date']&&(r['Last Lead Activity Date']||'').trim().toLowerCase()!=='na')||(r['Last User Activity Date']&&(r['Last User Activity Date']||'').trim().toLowerCase()!=='na');
+    let responseTimeDays=null;
+    if(firstTpDate&&regDate) responseTimeDays=Math.max(0,Math.round((firstTpDate.getTime()-regDate.getTime())/86400000));
+    return{...r,_d:{stage,stageKey,cycle,agent,lastActDate,lastActStr,lostDate,baseDate,regDate,nextDue,calSource,hasOverdueEntry,missingFU,daysSinceAct,daysOverdue,fuStatus,scoreVal,noteCount,fuCount,firstTpDate,responseTimeDays,hasRemark,remarkDateStr}};
+  });
+}
+
+function buildDisciplineAgentMap(disciplineRows) {
+  const map={};
+  disciplineRows.forEach(r=>{
+    const d=r._d;const a=d.agent;if(!a||a==='—') return;
+    if(!map[a]) map[a]={total:0,due:0,completed:0,overdue:0,critical:0,onTrack:0,dueToday:0,responseTimes:[],lastActivityDate:null,leads:[]};
+    const ag=map[a];
+    ag.total++;ag.leads.push(r);
+    if(d.nextDue) ag.due++;
+    if(d.fuStatus==='On Track') ag.completed++;
+    if(d.fuStatus==='Due Today') ag.dueToday++;
+    if(d.fuStatus==='Overdue') ag.overdue++;
+    if(d.fuStatus==='Critical') ag.critical++;
+    if(d.responseTimeDays!==null) ag.responseTimes.push(d.responseTimeDays);
+    if(d.lastActDate){if(!ag.lastActivityDate||d.lastActDate>ag.lastActivityDate) ag.lastActivityDate=d.lastActDate;}
+  });
+  Object.values(map).forEach(ag=>{
+    ag.compliancePct=ag.due>0?Math.round(ag.completed/ag.due*100):0;
+    ag.avgResponseTime=ag.responseTimes.length?(ag.responseTimes.reduce((a,b)=>a+b,0)/ag.responseTimes.length).toFixed(1):null;
+  });
+  return map;
+}
+
+function getRating(pct) {
+  if(pct>=90) return{label:'Excellent',cls:'rating-excellent',v:'🟢'};
+  if(pct>=75) return{label:'Acceptable',cls:'rating-acceptable',v:'🟡'};
+  if(pct>=60) return{label:'Risk',cls:'rating-risk',v:'🟠'};
+  return{label:'Intervention Required',cls:'rating-critical',v:'🔴'};
+}
+
+function renderDisciplineTab(m) {
+  const allRows=getFilteredRows();
+  _disciplineRows=computeDisciplineFields(allRows);
+  const today=new Date(); today.setHours(0,0,0,0);
+  const total=_disciplineRows.length;
+  const onTrack=_disciplineRows.filter(r=>r._d.fuStatus==='On Track').length;
+  const dueToday=_disciplineRows.filter(r=>r._d.fuStatus==='Due Today').length;
+  const overdue=_disciplineRows.filter(r=>r._d.fuStatus==='Overdue').length;
+  const critical=_disciplineRows.filter(r=>r._d.fuStatus==='Critical').length;
+  const noRemark=_disciplineRows.filter(r=>!r._d.hasRemark).length;
+  const calProCount=_disciplineRows.filter(r=>r._d.calSource==='calendar_pro').length;
+  const missedOwnDate=_disciplineRows.filter(r=>r._d.calSource==='calendar_pro_overdue').length;
+  const noFUSet=_disciplineRows.filter(r=>r._d.missingFU).length;
+  const estimatedOnly=_disciplineRows.filter(r=>r._d.calSource==='sla_estimate'&&!r._d.missingFU).length;
+  const dueTotal=_disciplineRows.filter(r=>r._d.nextDue).length;
+  const compPct=dueTotal>0?Math.round(onTrack/dueTotal*100):0;
+
+  // Section 1: KPIs
+  const kpiData=[
+    {label:'Total Leads',val:total,cls:'ct-blue',color:'var(--blue)',sub:'In active pipeline'},
+    {label:'Due Today',val:dueToday,cls:'ct-blue',color:'var(--blue)',sub:'Must be contacted today'},
+    {label:'Overdue',val:overdue,cls:'ct-amber',color:'#b85c00',sub:'1 follow-up cycle missed'},
+    {label:'Critical',val:critical,cls:'ct-red',color:'var(--red)',sub:'2+ cycles or missed own date'},
+    {label:'Overall Compliance %',val:compPct+'%',cls:compPct>=75?'ct-green':compPct>=60?'ct-amber':'ct-red',color:compPct>=75?'var(--green)':compPct>=60?'#b85c00':'var(--red)',sub:`${onTrack} of ${dueTotal} leads followed up within SLA`},
+  ];
+  document.getElementById('disciplineKpis').innerHTML=kpiData.map(k=>`
+    <div class="ct-kpi ${k.cls}">
+      <div class="ct-kpi-label">${k.label}</div>
+      <div class="ct-kpi-val" style="color:${k.color}">${k.val}</div>
+      <div class="ct-kpi-sub">${k.sub}</div>
+    </div>`).join('');
+
+  // Calendar Pro Coverage
+  const calCoverageEl=document.getElementById('calProCoverage');
+  if(calCoverageEl){
+    const calPct=total>0?Math.round(calProCount/total*100):0;
+    calCoverageEl.innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;">
+      <div style="background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:6px;padding:12px 14px;">
+        <div style="font-size:9px;font-family:var(--mono);color:var(--blue);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">📅 Agent-Set Date (Calendar Pro)</div>
+        <div style="font-family:var(--mono);font-size:20px;font-weight:700;color:var(--blue);">${calProCount}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:2px;">${calPct}% of leads — agent committed to a date</div>
+      </div>
+      <div style="background:var(--red-bg);border:1px solid var(--red-border);border-radius:6px;padding:12px 14px;">
+        <div style="font-size:9px;font-family:var(--mono);color:var(--red);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">⚠ Missed Own Committed Date</div>
+        <div style="font-family:var(--mono);font-size:20px;font-weight:700;color:var(--red);">${missedOwnDate}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:2px;">Agent set a date and didn't follow through</div>
+      </div>
+      <div style="background:#fff8f0;border:1px solid #f5d9b8;border-radius:6px;padding:12px 14px;">
+        <div style="font-size:9px;font-family:var(--mono);color:#b85c00;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">No Follow-Up Scheduled</div>
+        <div style="font-family:var(--mono);font-size:20px;font-weight:700;color:#b85c00;">${noFUSet}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:2px;">Active leads with zero follow-up date set</div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px 14px;">
+        <div style="font-size:9px;font-family:var(--mono);color:var(--dim);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">SLA Estimate Only</div>
+        <div style="font-family:var(--mono);font-size:20px;font-weight:700;color:var(--muted);">${estimatedOnly}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:2px;">Using Last Activity + cycle (no agent date)</div>
+      </div>
+    </div>`;
+  }
+
+  // Daily Follow-up Tracker
+  const todayKey=toDateKey(today);
+  const contactedToday=_disciplineRows.filter(r=>{const d=r._d.lastActDate;return d&&toDateKey(d)===todayKey;}).length;
+  const notesAddedToday=_disciplineRows.filter(r=>{const d=r._d.remarkDateStr?parseAnyDate(r._d.remarkDateStr):null;return d&&toDateKey(d)===todayKey;}).length;
+  const fuCompletedToday=_disciplineRows.filter(r=>r._d.fuStatus==='On Track'&&r._d.lastActDate&&toDateKey(r._d.lastActDate)===todayKey).length;
+  const waToday=_disciplineRows.filter(r=>Object.values(r).some(v=>typeof v==='string'&&v.toLowerCase().includes('whatsapp'))).length;
+  document.getElementById('dailyTrackerGrid').innerHTML=`
+    <div class="dt-card dtc-blue"><div class="dt-card-icon">📞</div><div class="dt-card-val">${contactedToday}</div><div class="dt-card-label">Contacted Today</div><div class="dt-card-sub">Leads with activity logged today</div></div>
+    <div class="dt-card dtc-green"><div class="dt-card-icon">✅</div><div class="dt-card-val">${fuCompletedToday}</div><div class="dt-card-label">Follow-ups Completed</div><div class="dt-card-sub">On-track follow-ups done today</div></div>
+    <div class="dt-card dtc-amber"><div class="dt-card-icon">📝</div><div class="dt-card-val">${notesAddedToday}</div><div class="dt-card-label">Notes Added Today</div><div class="dt-card-sub">Remarks logged in CRM today</div></div>
+    <div class="dt-card dtc-purple"><div class="dt-card-icon">💬</div><div class="dt-card-val">${waToday}</div><div class="dt-card-label">WhatsApp Logged</div><div class="dt-card-sub">Leads with WhatsApp activity</div></div>`;
+
+  // Manager Control Panel
+  const agentMap=buildDisciplineAgentMap(_disciplineRows);
+  const agentArr=Object.entries(agentMap);
+  const agentsBelowThreshold=agentArr.filter(([,a])=>a.compliancePct<75).length;
+  const agentsOver10Overdue=agentArr.filter(([,a])=>a.overdue>10).length;
+  const leadsNoRemark=_disciplineRows.filter(r=>!r._d.hasRemark).length;
+  const leadsNoFu7d=_disciplineRows.filter(r=>r._d.daysSinceAct!==null&&r._d.daysSinceAct>7).length;
+  document.getElementById('managerControlPanel').innerHTML=`
+    <div class="mgr-card" style="border-top:4px solid var(--red);"><span class="mgr-icon">🚨</span><span class="mgr-val" style="color:var(--red);">${overdue+critical}</span><span class="mgr-label">Total Overdue + Critical</span><span class="mgr-sub">${overdue} overdue · ${critical} critical — escalate now</span></div>
+    <div class="mgr-card" style="border-top:4px solid var(--red);"><span class="mgr-icon">⛔</span><span class="mgr-val" style="color:var(--red);">${critical}</span><span class="mgr-label">Critical Leads</span><span class="mgr-sub">2+ follow-up cycles with no contact</span></div>
+    <div class="mgr-card" style="border-top:4px solid #f59e0b;"><span class="mgr-icon">📉</span><span class="mgr-val" style="color:#b85c00;">${agentsBelowThreshold}</span><span class="mgr-label">Agents Below 75% Compliance</span><span class="mgr-sub">Require coaching or immediate support</span></div>
+    <div class="mgr-card" style="border-top:4px solid var(--muted);"><span class="mgr-icon">📭</span><span class="mgr-val" style="color:var(--muted);">${leadsNoRemark}</span><span class="mgr-label">Leads Without Remarks</span><span class="mgr-sub">No notes entered — no visibility on progress</span></div>
+    <div class="mgr-card" style="border-top:4px solid var(--blue);"><span class="mgr-icon">⏰</span><span class="mgr-val" style="color:var(--blue);">${leadsNoFu7d}</span><span class="mgr-label">No Follow-up in 7 Days</span><span class="mgr-sub">Stale leads — any stage, no contact 7d+</span></div>
+    <div class="mgr-card" style="border-top:4px solid var(--red);"><span class="mgr-icon">🔥</span><span class="mgr-val" style="color:var(--red);">${agentsOver10Overdue}</span><span class="mgr-label">Agents with 10+ Overdue</span><span class="mgr-sub">Intervention required — review workload</span></div>`;
+
+  // Alerts
+  const alertsHtml=[];
+  if(critical>0){
+    const critLeads=_disciplineRows.filter(r=>r._d.fuStatus==='Critical').slice(0,5);
+    alertsHtml.push(`<div class="alert-box alert-red"><div class="alert-icon">🚨</div><div class="alert-content"><div class="alert-title">Critical Leads — 2+ Follow-up Cycles With No Contact</div><div class="alert-detail">Highest risk of permanent loss.<br><strong>Examples:</strong> ${critLeads.map(r=>`${r['Registered Name']||'?'} (${r._d.agent}) — ${r._d.daysOverdue}d overdue`).join(' · ')}${critical>5?` and ${critical-5} more`:''}</div></div><div class="alert-count">${critical}</div></div>`);
+  }
+  const highScoreNoActivity=_disciplineRows.filter(r=>r._d.scoreVal>=70&&(r._d.daysSinceAct===null||r._d.daysSinceAct>r._d.cycle));
+  if(highScoreNoActivity.length>0){
+    alertsHtml.push(`<div class="alert-box alert-amber"><div class="alert-icon">⭐</div><div class="alert-content"><div class="alert-title">High-Score Leads With No Recent Activity</div><div class="alert-detail">Score ≥ 70 but no follow-up within SLA. Most likely to convert if contacted now.<br><strong>Top leads:</strong> ${highScoreNoActivity.slice(0,4).map(r=>`${r['Registered Name']||'?'} (Score: ${r._d.scoreVal}, Agent: ${r._d.agent})`).join(' · ')}${highScoreNoActivity.length>4?` and ${highScoreNoActivity.length-4} more`:''}</div></div><div class="alert-count">${highScoreNoActivity.length}</div></div>`);
+  }
+  if(leadsNoRemark>0){
+    alertsHtml.push(`<div class="alert-box alert-amber"><div class="alert-icon">📭</div><div class="alert-content"><div class="alert-title">Leads With No Remarks Entered in CRM</div><div class="alert-detail">Mandatory: every interaction must be logged in Meritto with Date | Outcome | Discussion | Next Action | Next Date format.</div></div><div class="alert-count">${leadsNoRemark}</div></div>`);
+  }
+  const heavyOverdueAgents=agentArr.filter(([,a])=>a.overdue>10);
+  if(heavyOverdueAgents.length>0){
+    alertsHtml.push(`<div class="alert-box alert-red"><div class="alert-icon">🔥</div><div class="alert-content"><div class="alert-title">Agents With 10+ Overdue Leads — Immediate Escalation Required</div><div class="alert-detail">${heavyOverdueAgents.map(([name,a])=>`<strong>${name}</strong>: ${a.overdue} overdue leads (Compliance: ${a.compliancePct}%)`).join(' · ')}<br>Action: Akash to review these agents' lead lists today and redistribute if necessary.</div></div><div class="alert-count">${heavyOverdueAgents.length}</div></div>`);
+  }
+  if(critical===0&&overdue<5&&leadsNoRemark<10){
+    alertsHtml.push(`<div class="alert-box alert-green"><div class="alert-icon">✅</div><div class="alert-content"><div class="alert-title">Follow-up Discipline is Healthy</div><div class="alert-detail">No critical leads. Low overdue count. Maintain this standard and continue daily EOD reporting.</div></div><div class="alert-count" style="color:var(--green);">${compPct}%</div></div>`);
+  }
+  document.getElementById('disciplineAlerts').innerHTML=alertsHtml.join('')||'<div style="padding:16px;color:var(--muted);">No alerts to show</div>';
+
+  // Agent Performance Table
+  const sortedAgents=agentArr.sort((a,b)=>b[1].overdue-a[1].overdue);
+  const agentTableBody=sortedAgents.map(([name,a])=>{
+    const rating=getRating(a.compliancePct);
+    const pctColor=a.compliancePct>=75?'var(--green)':a.compliancePct>=60?'#b85c00':'var(--red)';
+    const overdueFlag=a.overdue>10?'class="overdue-row"':'';
+    const lastAct=a.lastActivityDate?fmt(a.lastActivityDate):'—';
+    return `<tr ${overdueFlag}>
+      <td class="fw6">${name}</td>
+      <td class="tm tr">${a.total}</td>
+      <td class="tm tr">${a.due}</td>
+      <td class="tm tr" style="color:var(--green);">${a.completed}</td>
+      <td class="tm tr" style="color:${a.overdue>0?'var(--red)':'var(--muted)'};font-weight:${a.overdue>0?700:400};">${a.overdue}${a.overdue>10?' 🔥':''}</td>
+      <td class="tm tr" style="color:${a.critical>0?'var(--red)':'var(--muted)'};">${a.critical}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="flex:1;min-width:60px;"><div class="compliance-bar-lg"><div class="compliance-bar-fill" style="width:${a.compliancePct}%;background:${pctColor};"></div></div></div>
+          <span style="font-family:var(--mono);font-size:13px;font-weight:700;color:${pctColor};min-width:36px;">${a.compliancePct}%</span>
+          <span class="panel-badge ${rating.cls}" style="font-size:9px;">${rating.v} ${rating.label}</span>
+        </div>
+      </td>
+      <td class="tm tr" style="font-size:11px;color:var(--muted);">${a.avgResponseTime!==null?a.avgResponseTime+'d':'—'}</td>
+      <td class="tm tr" style="font-size:11px;color:var(--muted);">${lastAct}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--muted);">No agent data — ensure Lead Owner column is present</td></tr>';
+  document.getElementById('disciplineAgentTableBody').innerHTML=agentTableBody;
+  document.getElementById('disciplineAgentBadge').textContent=`${sortedAgents.length} agents · ${overdue+critical} total overdue`;
+
+  // Populate agent dropdown
+  const agentSel=document.getElementById('df-agent');
+  const prevAgent=agentSel.value;
+  agentSel.innerHTML='<option value="">All Agents</option>'+sortedAgents.map(([name])=>`<option value="${name}">${name}</option>`).join('');
+  if(prevAgent) agentSel.value=prevAgent;
+
+  renderDisciplineLeadTable();
+}
+
+function renderDisciplineLeadTable() {
+  if(!_disciplineRows.length) return;
+  const stageFilter=document.getElementById('df-stage')?.value||'';
+  const agentFilter=document.getElementById('df-agent')?.value||'';
+  const statusFilter=document.getElementById('df-status')?.value||'';
+  const scoreFilter=parseInt(document.getElementById('df-score')?.value||'0',10)||0;
+  let filtered=_disciplineRows.filter(r=>{
+    const d=r._d;
+    if(stageFilter&&r['Lead Stage']!==stageFilter) return false;
+    if(agentFilter&&d.agent!==agentFilter) return false;
+    if(statusFilter&&d.fuStatus!==statusFilter) return false;
+    if(scoreFilter&&d.scoreVal<scoreFilter) return false;
+    return true;
+  });
+  const statusOrder={'Critical':0,'Overdue':1,'Due Today':2,'On Track':3,'Unknown':4};
+  filtered.sort((a,b)=>{
+    const so=(statusOrder[a._d.fuStatus]||4)-(statusOrder[b._d.fuStatus]||4);
+    if(so!==0) return so;
+    return(b._d.daysOverdue||0)-(a._d.daysOverdue||0);
+  });
+  document.getElementById('df-count').textContent=`${filtered.length} leads shown`;
+  document.getElementById('disciplineLeadBadge').textContent=`${filtered.length} of ${_disciplineRows.length} leads`;
+  const fuStatusClass={'On Track':'fu-ontrack','Due Today':'fu-today','Overdue':'fu-overdue','Critical':'fu-critical'};
+  const rowClass={'On Track':'ld-ontrack','Due Today':'ld-today','Overdue':'ld-overdue','Critical':'ld-critical'};
+  const fuStatusIcon={'On Track':'🟢','Due Today':'🔵','Overdue':'🟠','Critical':'🔴'};
+  const tableBody=filtered.slice(0,500).map((r,i)=>{
+    const d=r._d;
+    const rowCls=rowClass[d.fuStatus]||'';
+    const fuCls=fuStatusClass[d.fuStatus]||'';
+    const fuIcon=fuStatusIcon[d.fuStatus]||'❓';
+    const stageBadge=d.stageKey==='hot'?'sb-hot':d.stageKey==='warm'?'sb-warm':d.stageKey==='lost'?'sb-lost':'sb-cold';
+    const overdueTxt=d.daysOverdue>0?`<span style="color:var(--red);font-weight:700;font-family:var(--mono);">+${d.daysOverdue}d</span>`:
+      d.daysOverdue===0?`<span style="color:var(--blue);font-family:var(--mono);">Today</span>`:
+      d.daysOverdue!==null?`<span style="color:var(--green);font-family:var(--mono);">${Math.abs(d.daysOverdue)}d left</span>`:'—';
+    const calBadge=d.calSource==='calendar_pro'?`<span style="font-size:9px;font-family:var(--mono);padding:1px 5px;border-radius:3px;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);margin-left:4px;">📅 Agent</span>`:
+      d.calSource==='calendar_pro_overdue'?`<span style="font-size:9px;font-family:var(--mono);padding:1px 5px;border-radius:3px;background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);margin-left:4px;">⚠ Missed</span>`:
+      d.missingFU?`<span style="font-size:9px;font-family:var(--mono);padding:1px 5px;border-radius:3px;background:#fff8f0;color:#b85c00;border:1px solid #f5d9b8;margin-left:4px;">No FU Set</span>`:
+      `<span style="font-size:9px;font-family:var(--mono);padding:1px 5px;border-radius:3px;background:var(--surface2);color:var(--dim);border:1px solid var(--border);margin-left:4px;">Est.</span>`;
+    const scoreTxt=d.scoreVal>0?`<span style="font-family:var(--mono);font-weight:700;color:${d.scoreVal>=70?'var(--green)':'var(--muted)'};">${d.scoreVal}</span>`:'<span style="color:var(--dim);">—</span>';
+    return `<tr class="${rowCls}">
+      <td class="tm c-m" style="font-size:11px;">${i+1}</td>
+      <td class="fw6" style="font-size:12px;">${r['Registered Name']||'—'}</td>
+      <td style="font-size:11px;white-space:nowrap;color:var(--muted);">${d.agent}</td>
+      <td><span class="stage-badge ${stageBadge}" style="font-size:10px;">${d.stage||'—'}</span></td>
+      <td class="tr">${scoreTxt}</td>
+      <td class="tm" style="font-size:11px;color:var(--muted);white-space:nowrap;">${d.lastActDate?fmt(d.lastActDate):'—'}</td>
+      <td class="tm" style="font-size:11px;white-space:nowrap;font-weight:600;">${d.nextDue?fmt(d.nextDue):'—'}${calBadge}</td>
+      <td class="tr">${overdueTxt}</td>
+      <td><span class="fu-status ${fuCls}">${fuIcon} ${d.fuStatus}</span></td>
+      <td class="tm tr" style="font-size:11px;color:var(--muted);">${d.noteCount}</td>
+      <td class="tm tr" style="font-size:11px;color:var(--muted);">${d.fuCount}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="11" style="text-align:center;padding:20px;color:var(--muted);">No leads match this filter</td></tr>';
+  document.getElementById('disciplineLeadTableBody').innerHTML=tableBody;
+  if(filtered.length>500){
+    document.getElementById('disciplineLeadTableBody').innerHTML+=`<tr><td colspan="11" style="text-align:center;padding:12px;color:var(--dim);font-size:11px;font-family:var(--mono);">Showing 500 of ${filtered.length} leads. Use filters to narrow.</td></tr>`;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// CHART UTILITIES
+// ══════════════════════════════════════════════════════
+Chart.defaults.font.family = "'Sora', sans-serif";
+Chart.defaults.font.size = 11;
+function dc(id){if(charts[id]){try{charts[id].destroy();}catch(e){}delete charts[id];}}
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  window.scrollTo({top:50,behavior:'smooth'});
+  if(!globalMetrics) return;
+  if(id==='hot') { gdfUpdateUI('hot',document.querySelector('#gdf-hot .gdf-pill.active')); setTimeout(()=>renderHotTab(globalMetrics),50); }
+  else if(id==='warm') { gdfUpdateUI('warm',document.querySelector('#gdf-warm .gdf-pill.active')); setTimeout(()=>renderWarmTab(globalMetrics),50); }
+  else if(id==='compliance') setTimeout(()=>renderComplianceTab(globalMetrics),50);
+  else if(id==='discipline') renderDisciplineTab(globalMetrics);
+}
+</script>
+</body>
+</html>
